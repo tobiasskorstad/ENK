@@ -98,11 +98,14 @@ function layout(){
   const her=(location.pathname.split('/').pop()||'index.html').replace(/^$/,'index.html');
   const erHer=f=>her===f||her===f.replace('.html','')||(f==='index.html'&&(her===''||her==='index'));
   const h=document.querySelector('header[data-felles]');
-  if(h)h.innerHTML=`<div class="wrap"><a class="logo" href="index.html">${LOGO}ENK-hjelpen</a><nav aria-label="Verktøy">${SIDER.map(([f,t])=>`<a href="${f}"${erHer(f)?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div>`;
+  if(h)h.innerHTML=`<div class="wrap"><a class="logo" href="index.html">${LOGO}ENK-hjelpen</a><nav aria-label="Verktøy">${SIDER.map(([f,t])=>`<a href="${f}"${erHer(f)?' aria-current="page"':''}>${t}</a>`).join('')}</nav><a class="konto-lenke" href="konto.html"${erHer('konto.html')?' aria-current="page"':''}>Logg inn</a></div>`;
   const f=document.querySelector('footer[data-felles]');
-  if(f)f.innerHTML=`<div class="wrap"><div><a class="logo" href="index.html">${LOGO}ENK-hjelpen</a><p>Gratis verktøy for enkeltpersonforetak og små aksjeselskap. Dette er regneverktøy, ikke skatterådgivning. Sjekk alltid beløp og frister i Altinn, og spør en regnskapsfører hvis du er usikker.</p><p>Alt du skriver inn blir værende i nettleseren din. Ingenting sendes til oss.</p></div><ul>${(f.dataset.kilder||'').split('|').filter(Boolean).map(k=>`<li>${k}</li>`).join('')}<li>Satser: <a href="https://www.regjeringen.no/no/tema/okonomi-og-budsjett/skatter-og-avgifter/skatte-og-avgiftssatser/skattesatser-2027/id3173438/">regjeringen.no, skattesatser 2026 og 2027</a></li></ul></div>`;
+  if(f)f.innerHTML=`<div class="wrap"><div><a class="logo" href="index.html">${LOGO}ENK-hjelpen</a><p>Gratis verktøy for enkeltpersonforetak og små aksjeselskap. Dette er regneverktøy, ikke skatterådgivning. Sjekk alltid beløp og frister i Altinn, og spør en regnskapsfører hvis du er usikker.</p><p>Uten konto blir alt du skriver inn værende i nettleseren din. Logger du inn, lagres det også på kontoen din, så du har det på alle enhetene dine. <a href="personvern.html">Personvern</a></p></div><ul>${(f.dataset.kilder||'').split('|').filter(Boolean).map(k=>`<li>${k}</li>`).join('')}<li>Satser: <a href="https://www.regjeringen.no/no/tema/okonomi-og-budsjett/skatter-og-avgifter/skatte-og-avgiftssatser/skattesatser-2027/id3173438/">regjeringen.no, skattesatser 2026 og 2027</a></li></ul></div>`;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',layout);else layout();
+
+/* Konto og synkronisering lastes på alle sider */
+{const s=document.createElement('script');s.type='module';s.src=new URL('konto.js',document.currentScript?.src||location.href.replace(/[^/]*$/,'assets/')).href;document.head.appendChild(s)}
 
 window.ENK={SATSER,K,skatt,enkSkatt,overskuddFor,$,tall,kr,pct,parse,num,esc,pad,dagKey,iDag,pengefelt,husk,lagreJSON,lesJSON,lastNed};
 })();

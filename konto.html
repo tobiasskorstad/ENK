@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min side – ENK-hjelpen</title>
+<meta name="claude:search" content="Min side på ENK-hjelpen. Du logger inn med e-post og passord. Da lagres tallene fra kalkulatorene og fakturaene dine på kontoen, så du har dem på alle enheter. Min side viser hva du bør sette av til skatt denne måneden, de neste fristene, og gir deg en kalenderlenke som legger fristene inn i Google, Apple eller Outlook med varsel før hver frist.">
+<meta name="description" content="Logg inn for å ha tallene dine på alle enheter og få fristvarsler rett i kalenderen.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+[hidden]{display:none!important}
+.auth{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+@media(max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}}
+.auth .side{padding:clamp(20px,3vw,36px);background:var(--mist);display:grid;gap:18px;align-content:start}
+.auth .side h3{font-size:17px}
+.auth .side p{color:var(--soft);margin:2px 0 0;font-size:15px}
+.fordel{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.fordel svg{width:36px;height:36px}
+.feil{color:var(--hot);font-weight:600;font-size:15px}
+.feil:empty{display:none}
+.lenkeknapp{background:none;border:0;color:var(--brand-ink);padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lenkeknapp:hover{filter:none;color:var(--ink)}
+.dash{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+@media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}}
+.kort{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(20px,3vw,32px);display:grid;gap:18px;align-content:start}
+.kort h2{font-size:24px}
+.kort>p{color:var(--soft);margin:0}
+.col{display:grid;gap:20px}
+.flist{display:grid}
+.frad{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.frad:last-child{border-bottom:0}
+.frad .d{text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:4px 0;line-height:1.1}
+.frad .d b{display:block;font:700 20px "Space Grotesk",sans-serif}
+.frad .d span{font-size:12px;font-weight:600;color:var(--soft)}
+.frad h3{font-size:16px}
+.frad small{display:block}
+.frad em{font-style:normal;font-weight:600;font-size:14px;color:var(--soft);white-space:nowrap}
+.frad.snart em{color:var(--hot)}
+.url{display:flex;gap:8px}
+.url input{font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.lagret{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lagret li{display:flex;justify-content:space-between;gap:12px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.lagret li span{color:var(--soft)}
+.fare{border-color:var(--hot);color:var(--hot)}
+.result .mini{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:15px;color:#e4eaff}
+.result a{color:#fff}
+.tom{color:var(--soft)}
+</style>
+</head>
+<body data-konto>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1 id="tittel">Min side</h1>
+    <p class="lead" id="ingress">Logg inn, så har du tallene dine på alle enheter og får fristene rett i kalenderen med varsel.</p>
+  </div>
+</div></section>
+
+<section class="wrap app" aria-label="Konto">
+
+  <div class="panel" id="laster"><div class="pad"><p class="tom">Henter kontoen din …</p></div></div>
+
+  <div class="panel" id="utilgjengelig" hidden><div class="pad">
+    <h2 style="font-size:24px">Innlogging er ikke tilgjengelig her</h2>
+    <p class="tom">Kontoen bruker en innloggingstjeneste som ikke kan nås akkurat nå. Alle verktøyene virker fortsatt, og tallene dine lagres i denne nettleseren. Åpne <a href="https://enk-hjelpen.pages.dev/konto.html">enk-hjelpen.pages.dev/konto.html</a> for å logge inn.</p>
+  </div></div>
+
+  <!-- Ikke logget inn -->
+  <div class="panel" id="ut" hidden><div class="auth">
+    <form class="inputs" id="authForm" autocomplete="on" novalidate>
+      <div class="seg" role="tablist">
+        <label><input type="radio" name="modus" id="mInn" checked>Logg inn</label>
+        <label><input type="radio" name="modus" id="mNy">Ny konto</label>
+      </div>
+      <h2 id="authTittel">Logg inn</h2>
+      <label for="epost">E-post
+        <input id="epost" type="email" autocomplete="email" required></label>
+      <label for="passord">Passord <small id="pwHint">Minst 8 tegn</small>
+        <input id="passord" type="password" autocomplete="current-password" minlength="8" required></label>
+      <div class="actions">
+        <button class="brand" type="submit" id="authKnapp">Logg inn</button>
+        <button type="button" class="lenkeknapp" id="glemt">Glemt passordet?</button>
+      </div>
+      <p class="feil" id="authFeil" role="alert"></p>
+      <p class="status" id="authMsg" role="status"></p>
+      <p class="hint" id="vilkaar" hidden>Kontoen er gratis. Vi lagrer e-posten din og tallene du skriver inn i verktøyene, ikke noe annet. Les mer i <a href="personvern.html">personvernerklæringen</a>.</p>
+    </form>
+    <div class="side">
+      <div class="fordel"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2f5cff"/><path d="M11 13h14v12H11zM15 10v5M21 10v5M11 18h14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><h3>Fristvarsler i kalenderen din</h3><p>Én lenke legger alle fristene inn i Google, Apple eller Outlook. Du får varsel før hver frist, og kalenderen oppdaterer seg selv.</p></div></div>
+      <div class="fordel"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b1f4b"/><path d="M12 22l5-5 3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Hva du bør sette av denne måneden</h3><p>Min side regner ut skatten fra tallene dine og minner deg på å flytte pengene den 1. hver måned.</p></div></div>
+      <div class="fordel"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#e0115f"/><path d="M12 14h12M12 18h12M12 22h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><div><h3>Alt på alle enheter</h3><p>Kalkulatorene, bedriftsinfoen og fakturaene dine følger deg fra mobilen til PC-en.</p></div></div>
+    </div>
+  </div></div>
+
+  <!-- Nytt passord etter lenke fra e-post -->
+  <div class="panel" id="nyttPw" hidden><form class="inputs" id="pwForm" style="border:0">
+    <h2>Velg nytt passord</h2>
+    <label for="pw1">Nytt passord <small>Minst 8 tegn</small><input id="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="actions"><button class="brand" type="submit">Lagre passordet</button></div>
+    <p class="feil" id="pwFeil" role="alert"></p>
+  </form></div>
+
+  <!-- Logget inn -->
+  <div class="dash" id="inn" hidden>
+    <div class="col">
+      <div class="result" id="settAv">
+        <div class="k" id="saK">Sett av denne måneden</div>
+        <div class="num" id="saNum">–</div>
+        <p id="saTxt">–</p>
+        <div class="mini" id="saMini"></div>
+      </div>
+
+      <div class="kort">
+        <div class="sec-head" style="align-items:center"><h2>Neste frister</h2><a href="index.html#frister">Se alle</a></div>
+        <div class="flist" id="flist"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Fristvarsler i kalenderen</h2>
+        <p>Legg til denne lenken som abonnement i kalenderen din. Da får du alle fristene som gjelder deg, med varsel før hver frist. Endrer du innstillingene, oppdaterer kalenderen seg selv innen et døgn.</p>
+        <div class="actions">
+          <a class="btn brand" id="gcal" target="_blank" rel="noopener">Legg til i Google Kalender</a>
+          <a class="btn ghost" id="webcal">Apple Kalender eller Outlook</a>
+        </div>
+        <label for="kalUrl">Lenke til kalenderen <small>Hold den for deg selv. Den som har lenken, ser fristene dine.</small>
+          <div class="url"><input id="kalUrl" readonly><button type="button" class="ghost" id="kopierUrl">Kopier</button></div></label>
+        <div class="actions"><button type="button" class="lenkeknapp" id="nyLenke">Lag ny lenke</button><span class="status" id="kalMsg" role="status"></span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <form class="kort" id="innst" autocomplete="off">
+        <h2>Bedriften din</h2>
+        <fieldset><legend>Bedriftsform</legend>
+          <div class="seg"><label><input type="radio" name="iForm" id="iENK" value="ENK" checked>ENK</label><label><input type="radio" name="iForm" id="iAS" value="AS">AS</label></div>
+        </fieldset>
+        <label for="iMva">MVA
+          <select id="iMva">
+            <option value="nei">Ikke MVA-registrert</option>
+            <option value="2mnd">Registrert, melder annenhver måned</option>
+            <option value="aar">Registrert, årstermin</option>
+          </select></label>
+        <label class="check" for="iAnsatte"><input type="checkbox" id="iAnsatte">Jeg har ansatte som får lønn</label>
+        <label for="iVarsel">Varsel før hver frist
+          <select id="iVarsel">
+            <option value="1">Dagen før</option>
+            <option value="3">3 dager før og dagen før</option>
+            <option value="7">En uke før og dagen før</option>
+            <option value="14">To uker før og dagen før</option>
+          </select></label>
+        <label class="check" for="iSettAv"><input type="checkbox" id="iSettAv">Minn meg på å sette av penger til skatt den 1. hver måned</label>
+        <p class="status" id="innstMsg" role="status"></p>
+      </form>
+
+      <div class="kort">
+        <h2>Lagret på kontoen</h2>
+        <ul class="lagret" id="lagret"></ul>
+        <p class="hint" id="synkTid"></p>
+      </div>
+
+      <div class="kort">
+        <h2>Konto</h2>
+        <p id="hvem"></p>
+        <div class="actions">
+          <button type="button" class="ghost" id="loggUt">Logg ut</button>
+          <button type="button" class="ghost fare" id="slett">Slett kontoen</button>
+        </div>
+        <p class="feil" id="slettTxt" role="alert"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" data-felles data-kilder='Fristene: <a href="https://www.skatteetaten.no/bedrift-og-organisasjon/">Skatteetaten</a>|Personvern: <a href="personvern.html">Slik lagrer vi dataene dine</a>'></footer>
+
+<script src="assets/core.js"></script>
+<script src="assets/frister.js"></script>
+<script type="module">
+import './assets/konto.js';
+const {$,kr,esc,enkSkatt,lesJSON,lagreJSON,iDag}=window.ENK;
+const F=window.ENKFrister, K=window.ENKKonto;
+const vis=id=>['laster','utilgjengelig','ut','nyttPw','inn'].forEach(x=>$(x).hidden=x!==id);
+
+/* ---------- Innlogging ---------- */
+const ny=()=>$('mNy').checked;
+function modus(){
+  $('authTittel').textContent=ny()?'Lag en gratis konto':'Logg inn';
+  $('authKnapp').textContent=ny()?'Lag konto':'Logg inn';
+  $('passord').autocomplete=ny()?'new-password':'current-password';
+  $('glemt').hidden=ny();$('vilkaar').hidden=!ny();$('pwHint').hidden=!ny();
+  $('authFeil').textContent='';$('authMsg').textContent='';
+}
+['mInn','mNy'].forEach(i=>$(i).addEventListener('change',modus));
+const oversett=m=>{
+  m=String(m||'');
+  if(/Invalid login/i.test(m))return 'Feil e-post eller passord.';
+  if(/already registered|already exists/i.test(m))return 'Det finnes allerede en konto med denne e-posten. Logg inn i stedet.';
+  if(/Email not confirmed/i.test(m))return 'Du må bekrefte e-posten først. Sjekk innboksen din.';
+  if(/rate limit|too many/i.test(m))return 'For mange forsøk på kort tid. Vent litt og prøv igjen.';
+  if(/Password should be/i.test(m))return 'Passordet må ha minst 8 tegn.';
+  if(/valid email|invalid.*email/i.test(m))return 'Skriv inn en gyldig e-postadresse.';
+  return 'Noe gikk galt: '+m;
+};
+const tilbake=()=>location.origin+location.pathname;
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('epost').value.trim(), password=$('passord').value;
+  $('authFeil').textContent='';$('authMsg').textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(email))return $('authFeil').textContent='Skriv inn en gyldig e-postadresse.';
+  if(password.length<8)return $('authFeil').textContent='Passordet må ha minst 8 tegn.';
+  $('authKnapp').disabled=true;
+  try{
+    if(ny()){
+      const {data,error}=await K.sb.auth.signUp({email,password,options:{emailRedirectTo:tilbake()}});
+      if(error)throw error;
+      if(!data.session)$('authMsg').textContent='Nesten ferdig. Vi har sendt deg en e-post. Trykk på lenken i den for å bekrefte kontoen.';
+    }else{
+      const {error}=await K.sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+    }
+  }catch(err){$('authFeil').textContent=oversett(err.message)}
+  finally{$('authKnapp').disabled=false}
+});
+$('glemt').addEventListener('click',async()=>{
+  const email=$('epost').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){$('authFeil').textContent='Skriv inn e-posten din først, så sender vi en lenke for å lage nytt passord.';return $('epost').focus()}
+  const {error}=await K.sb.auth.resetPasswordForEmail(email,{redirectTo:tilbake()});
+  $('authFeil').textContent=error?oversett(error.message):'';
+  if(!error)$('authMsg').textContent='Hvis det finnes en konto med denne e-posten, har vi sendt en lenke for å lage nytt passord.';
+});
+$('pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=$('pw1').value;
+  if(password.length<8)return $('pwFeil').textContent='Passordet må ha minst 8 tegn.';
+  const {error}=await K.sb.auth.updateUser({password});
+  if(error)return $('pwFeil').textContent=oversett(error.message);
+  history.replaceState(null,'',location.pathname);tegn({bruker:K.bruker,profil:K.profil});
+});
+
+/* ---------- Innstillinger ---------- */
+const STD={form:'ENK',mva:'nei',ansatte:false,varsel:7,settAv:true};
+function innstillinger(p){
+  const i={...STD,...(p.innstillinger||{})};
+  if(!i.lagret){ // første gang: bruk det du valgte på forsiden
+    const f=lesJSON('enkh',{});
+    if('fAS' in f)i.form=f.fAS?'AS':'ENK';
+    if(f.mvaType)i.mva=f.mvaType;
+    if('ansatte' in f)i.ansatte=!!f.ansatte;
+  }
+  if(i.mva==='ingen')i.mva='nei';
+  return i;
+}
+function fyllInn(i){
+  $(i.form==='AS'?'iAS':'iENK').checked=true;$('iMva').value=i.mva;$('iAnsatte').checked=!!i.ansatte;
+  $('iVarsel').value=String([1,3,7,14].includes(+i.varsel)?i.varsel:7);$('iSettAv').checked=!!i.settAv;
+}
+const lesInn=()=>({form:$('iAS').checked?'AS':'ENK',mva:$('iMva').value,ansatte:$('iAnsatte').checked,varsel:+$('iVarsel').value,settAv:$('iSettAv').checked,lagret:true});
+
+/* Skatten fra tallene i skattekalkulatoren på forsiden */
+function skattTall(){
+  const f=lesJSON('enkh',null);
+  if(!f||!('oms' in f))return null;
+  const p=window.ENK.parse, aar=f.aar26?2026:2027;
+  const ovs=p(f.oms)-p(f.kost);
+  const s=enkSkatt(p(f.lonn),ovs,aar);
+  return {aar,ovs,sum:s.sum,mnd:s.sum/12};
+}
+
+let lagreTimer;
+async function lagreInnst(){
+  const i=lesInn(), s=skattTall();
+  i.settAvBelop=s?Math.round(s.mnd):0;
+  // Hold forsiden i takt med valgene her
+  const f=lesJSON('enkh',{});f.fENK=i.form==='ENK';f.fAS=i.form==='AS';f.mvaType=i.mva;f.ansatte=i.ansatte;lagreJSON('enkh',f);
+  try{await K.lagreInnstillinger(i);$('innstMsg').textContent='Lagret. Kalenderen oppdaterer seg innen et døgn.'}
+  catch(e){$('innstMsg').textContent='Kunne ikke lagre akkurat nå. Prøv igjen.'}
+  tegnFrister(i);tegnSettAv(i);
+}
+$('innst').addEventListener('change',()=>{clearTimeout(lagreTimer);lagreTimer=setTimeout(lagreInnst,300)});
+
+/* ---------- Visning ---------- */
+const kortMnd=d=>d.toLocaleDateString('nb-NO',{month:'short'}).replace('.','');
+const datoTekst=d=>d.toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
+function tegnFrister(i){
+  const now=iDag(), liste=F.frister({form:i.form,mva:i.mva,ansatte:i.ansatte},now,12).slice(0,6);
+  $('flist').innerHTML=liste.map(f=>{
+    const d=Math.round((f.dt-now)/864e5);
+    return `<div class="frad${d<=14?' snart':''}"><div class="d"><b>${f.dt.getDate()}</b><span>${kortMnd(f.dt)}</span></div><div><h3>${esc(f.tittel)}</h3><small>${esc(f.tag)}</small></div><em>${d===0?'I dag':d===1?'I morgen':`Om ${d} dager`}</em></div>`;
+  }).join('')||'<p class="tom">Ingen frister de neste 12 månedene med disse valgene.</p>';
+  return liste;
+}
+function tegnSettAv(i){
+  const s=skattTall(), neste=F.frister({form:i.form,mva:i.mva,ansatte:i.ansatte},iDag(),12)[0];
+  if(!s){
+    $('saNum').textContent='–';
+    $('saTxt').innerHTML='Fyll inn omsetning og kostnader i <a href="index.html">skattekalkulatoren</a>, så regner vi ut hva du bør sette av hver måned.';
+  }else if(s.ovs<=0){
+    $('saNum').textContent='0 kr';$('saTxt').textContent='Med tallene du har lagret går foretaket ikke med overskudd, så det er ingen skatt å sette av.';
+  }else{
+    $('saNum').textContent=kr(s.mnd);
+    $('saTxt').innerHTML=`Regnet ut fra ${kr(s.ovs)} i overskudd for ${s.aar}. Til sammen ${kr(s.sum)} i skatt og trygdeavgift. <a href="index.html">Endre tallene</a>`;
+  }
+  $('saMini').innerHTML=neste?`<span>Neste frist: <b>${esc(neste.tittel)}</b>, ${esc(datoTekst(neste.dt))}</span>`:'';
+}
+const NAVN={'enkh':'Skattekalkulator og fristvalg','enkh-timepris':'Timepriskalkulator','enkh-mva':'MVA-kalkulator','enkh-faktura':'Bedriften og kunden på fakturaen','enkh-faktura-linjer':'Fakturalinjer','enkh-faktura-arkiv':'Sendte fakturaer','enkh-enkas':'Svar i ENK eller AS','enkh-sjekk':'Sjekkliste for oppstart','enkh-tilskudd':'Filter for tilskudd'};
+function tegnLagret(p){
+  const d=p.data||{}, rader=Object.keys(d).filter(k=>NAVN[k]).map(k=>{
+    let ekstra='';
+    if(k==='enkh-faktura-arkiv'){try{const n=JSON.parse(d[k]).length;ekstra=`${n} ${n===1?'faktura':'fakturaer'}`}catch(e){}}
+    return `<li>${esc(NAVN[k])}<span>${ekstra||'Lagret'}</span></li>`;
+  });
+  $('lagret').innerHTML=rader.join('')||'<li class="tom">Ingenting ennå. Det du skriver inn i verktøyene, lagres her av seg selv.</li>';
+  $('synkTid').textContent=p.oppdatert?`Sist lagret ${new Date(p.oppdatert).toLocaleString('nb-NO',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'';
+}
+function tegnKalender(p){
+  const url=K.kalenderUrl(p.kalender_token), webcal=url.replace(/^https:/,'webcal:');
+  $('kalUrl').value=url;$('webcal').href=webcal;
+  $('gcal').href='https://calendar.google.com/calendar/render?cid='+encodeURIComponent(webcal);
+}
+const kalMsg=t=>{$('kalMsg').textContent=t;clearTimeout(kalMsg.t);kalMsg.t=setTimeout(()=>$('kalMsg').textContent='',6000)};
+$('kopierUrl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('kalUrl').value);kalMsg('Lenken er kopiert.')}catch(e){$('kalUrl').select();kalMsg('Merk lenken og kopier den.')}});
+let nyLenkeKlar=false;
+$('nyLenke').addEventListener('click',async()=>{
+  if(!nyLenkeKlar){nyLenkeKlar=true;$('nyLenke').textContent='Trykk igjen for å lage ny lenke. Den gamle slutter å virke.';setTimeout(()=>{nyLenkeKlar=false;$('nyLenke').textContent='Lag ny lenke'},6000);return}
+  nyLenkeKlar=false;$('nyLenke').textContent='Lag ny lenke';
+  try{await K.nyKalenderlenke();tegnKalender(K.profil);kalMsg('Ny lenke er laget. Legg den inn i kalenderen på nytt.')}catch(e){kalMsg('Kunne ikke lage ny lenke akkurat nå.')}
+});
+
+$('loggUt').addEventListener('click',async()=>{await K.loggUt();location.href='index.html'});
+let slettKlar=false;
+$('slett').addEventListener('click',async()=>{
+  if(!slettKlar){slettKlar=true;$('slett').textContent='Trykk igjen for å slette alt';$('slettTxt').textContent='Kontoen og alt som er lagret på den slettes for godt. Kalenderlenken slutter å virke.';setTimeout(()=>{slettKlar=false;$('slett').textContent='Slett kontoen';$('slettTxt').textContent=''},8000);return}
+  try{await K.slettKonto();location.href='index.html'}catch(e){$('slettTxt').textContent='Kunne ikke slette kontoen akkurat nå. Prøv igjen.'}
+});
+
+let tegnet=null;
+function tegn({bruker,profil,gjenoppretting}){
+  if(!K.tilgjengelig())return vis('utilgjengelig');
+  if(gjenoppretting||/type=recovery/.test(location.hash)){$('tittel').textContent='Nytt passord';return vis('nyttPw')}
+  if(!bruker){$('tittel').textContent='Min side';tegnet=null;return vis('ut')}
+  if(!profil)return vis('laster');
+  $('tittel').textContent='Min side';
+  $('ingress').textContent='Her ser du hva du bør sette av, de neste fristene dine, og kalenderlenken som gir deg varsler.';
+  const i=innstillinger(profil);
+  if(tegnet!==bruker.id){fyllInn(i);tegnet=bruker.id;if(!profil.innstillinger?.lagret)lagreInnst()}
+  tegnFrister(i);tegnSettAv(i);tegnLagret(profil);tegnKalender(profil);
+  $('hvem').textContent=`Logget inn som ${bruker.email}.`;
+  vis('inn');
+}
+modus();
+K.lytt(tegn);
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

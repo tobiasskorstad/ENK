@@ -40,6 +40,9 @@ header nav{display:flex;gap:0 20px;flex-wrap:wrap}
 header nav a{color:#c9d4f5;text-decoration:none;font-weight:500;font-size:15px;padding:11px 0;border-bottom:2px solid transparent}
 header nav a:hover{color:#fff}
 header nav a[aria-current=page]{color:#fff;border-bottom-color:var(--brand)}
+.konto-lenke{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 16px;border-radius:999px;background:var(--brand);min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.konto-lenke:hover{background:color-mix(in srgb,var(--brand) 85%,#fff)}
+.konto-lenke[aria-current=page]{background:#fff;color:var(--dark)}
 
 .hero{background:var(--dark);color:#fff;padding-block:clamp(40px,6vw,80px) clamp(120px,14vw,170px)}
 .hero.small{padding-block:clamp(36px,5vw,64px) clamp(110px,12vw,150px)}

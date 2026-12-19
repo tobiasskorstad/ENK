@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personvern – ENK-hjelpen</title>
+<meta name="claude:search" content="Personvernerklæringen til ENK-hjelpen. Den forklarer hva som lagres i nettleseren og på kontoen, hvor dataene ligger, og hvordan du sletter dem.">
+<meta name="description" content="Hva ENK-hjelpen lagrer, hvor det lagres, og hvordan du sletter det.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.tekst{max-width:70ch;display:grid;gap:8px}
+.tekst h2{font-size:24px;margin-top:24px}
+.tekst p,.tekst li{color:var(--soft)}
+.tekst ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<header data-felles></header>
+<section class="hero small"><div class="wrap"><div>
+  <h1>Personvern</h1>
+  <p class="lead">Kort fortalt: Uten konto lagres ingenting hos oss. Med konto lagrer vi e-posten din og tallene du skriver inn i verktøyene, slik at du har dem på alle enheter.</p>
+</div></div></section>
+<section class="wrap app"><div class="panel"><div class="pad tekst">
+  <h2 style="margin-top:0">Uten konto</h2>
+  <p>Alt du skriver inn, blir liggende i nettleseren din (localStorage). Det sendes ikke til oss. Tømmer du nettleserdataene, forsvinner det.</p>
+  <h2>Med konto</h2>
+  <p>Når du lager en konto, lagrer vi:</p>
+  <ul>
+    <li>E-postadressen din og et kryptert passord, for at du skal kunne logge inn.</li>
+    <li>Det du har skrevet inn i verktøyene: tallene i kalkulatorene, bedriftsinformasjonen og fakturaene dine.</li>
+    <li>Innstillingene på Min side, som bedriftsform, MVA-termin og når du vil ha varsel.</li>
+  </ul>
+  <p>Vi bruker dataene bare til å vise dem til deg og lage kalenderen din. Vi selger dem ikke, og vi bruker ikke sporing eller reklamekapsler.</p>
+  <h2>Hvor dataene ligger</h2>
+  <p>Kontoen og dataene lagres hos Supabase, i et datasenter i Stockholm i EU. Nettsiden leveres av Cloudflare.</p>
+  <h2>Kalenderlenken</h2>
+  <p>Kalenderlenken på Min side er hemmelig og personlig. Den viser bare fristene dine og beløpet du bør sette av, ikke e-posten eller fakturaene. Du kan når som helst lage en ny lenke, så slutter den gamle å virke.</p>
+  <h2>Slette kontoen</h2>
+  <p>På <a href="konto.html">Min side</a> kan du slette kontoen. Da slettes e-posten, passordet og alt som er lagret på kontoen med en gang, og kalenderlenken slutter å virke.</p>
+</div></div></section>
+<footer class="band" data-felles></footer>
+<script src="assets/core.js"></script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

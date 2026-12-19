@@ -169,6 +169,8 @@
 <footer class="band" data-felles data-kilder='Forskuddsskatt: <a href="https://www.skatteetaten.no/person/skatt/skattekort/forskuddsskatt/">Skatteetaten</a>|Frister: <a href="https://www.sticos.no/frister">Sticos&#39; fristoversikt</a>|MVA-registrering: <a href="https://www.skatteetaten.no/bedrift-og-organisasjon/avgifter/mva/">Skatteetaten om MVA</a>'></footer>
 
 <script src="assets/core.js"></script>
+<script src="assets/frister.js"></script>
+<script src="assets/konto.js" type="module"></script>
 <script>
 {
 const {$,kr,tall,pct,num,enkSkatt,K,pad,dagKey,iDag,husk,pengefelt,lastNed}=window.ENK;
@@ -197,43 +199,9 @@ function regn(){
   $('mvaTxt').textContent=andel>=1?`Med ${kr(oms)} i omsetning må du være MVA-registrert. Registrer deg før salget passerer 50 000 kr.`:andel>=.8?`Du er på ${pct(andel)} av grensen. Det er ${kr(K.MVA_GRENSE-oms)} igjen før du må registrere deg.`:`Du er på ${pct(andel)} av grensen, så du trenger ikke registrere deg ennå.`;
 }
 
-/* Frister */
-function paaske(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
-function helligdager(y){const p=paaske(y),o=n=>dagKey(new Date(y,p.getMonth(),p.getDate()+n));return new Set([`${y}-01-01`,`${y}-05-01`,`${y}-05-17`,`${y}-12-25`,`${y}-12-26`,o(-3),o(-2),o(1),o(39),o(50)])}
-function virkedag(y,m,d){const dt=new Date(y,m-1,d);let h=helligdager(dt.getFullYear());while(dt.getDay()===0||dt.getDay()===6||h.has(dagKey(dt))){dt.setDate(dt.getDate()+1);h=helligdager(dt.getFullYear())}return dt}
-const L={
-  skatt:'https://www.skatteetaten.no/bedrift-og-organisasjon/',
-  mva:'https://www.skatteetaten.no/bedrift-og-organisasjon/avgifter/mva/',
-  brreg:'https://www.brreg.no/bedrift/regnskap/',
-  amelding:'https://www.skatteetaten.no/bedrift-og-organisasjon/arbeidsgiver/a-meldingen/'
-};
-function frister(o){
-  const out=[], now=iDag();
-  const slutt=new Date(now); slutt.setFullYear(slutt.getFullYear()+1);
-  const add=(y,m,d,tag,tittel,tekst,lenke)=>{const dt=virkedag(y,m,d);if(dt>=now&&dt<=slutt)out.push({dt,tag,tittel,tekst,lenke})};
-  for(let y=now.getFullYear();y<=now.getFullYear()+1;y++){
-    if(o.form==='ENK'){
-      [[3,1],[6,2],[9,3],[12,4]].forEach(([m,n])=>add(y,m,15,'Forskuddsskatt',`Forskuddsskatt, termin ${n} av 4`,`Betal forskuddsskatt for ${y}. Beløpet står i skattekortet ditt, og du kan endre det hvis inntekten blir en annen enn du trodde.`,L.skatt));
-      add(y,5,31,'Skattemelding',`Skattemelding for ${y-1}`,`Lever skattemelding med næringsspesifikasjon for enkeltpersonforetaket. Betal også eventuelt tilleggsforskudd for å unngå renter på restskatt.`,L.skatt);
-    } else {
-      add(y,1,31,'Aksjonærer',`Aksjonærregisteroppgave for ${y-1}`,'Rapporter eierne av aksjene per 1. januar og eventuelle utbytter.',L.skatt);
-      [[2,1],[4,2]].forEach(([m,n])=>add(y,m,15,'Forskuddsskatt',`Forskuddsskatt for AS, termin ${n} av 2`,`Betal forskuddsskatt for inntektsåret ${y-1}.`,L.skatt));
-      add(y,5,31,'Skattemelding',`Skattemelding for AS for ${y-1}`,'Lever skattemelding med næringsspesifikasjon for aksjeselskapet.',L.skatt);
-      add(y,6,30,'Årsregnskap',`Fastsett årsregnskapet for ${y-1}`,'Generalforsamlingen godkjenner årsregnskapet og eventuelt utbytte.',L.brreg);
-      add(y,7,31,'Årsregnskap',`Send årsregnskapet for ${y-1}`,'Send årsregnskapet til Regnskapsregisteret i Brønnøysund. For sen innsending gir forsinkelsesgebyr.',L.brreg);
-    }
-    if(o.mva==='2mnd'){
-      [[4,10,'januar og februar',0],[6,10,'mars og april',0],[8,31,'mai og juni',0],[10,10,'juli og august',0],[12,10,'september og oktober',0],[2,10,'november og desember',1]]
-        .forEach(([m,d,per,fjor])=>add(y,m,d,'MVA',`MVA-melding for ${per}`,`Send MVA-meldingen og betal MVA for ${per} ${y-fjor}.`,L.mva));
-    }
-    if(o.mva==='aar') add(y,3,10,'MVA',`MVA-melding for hele ${y-1}`,`Send årsmeldingen for MVA og betal for ${y-1}.`,L.mva);
-    if(o.ansatte){
-      for(let m=1;m<=12;m++)add(y,m,5,'A-melding','A-melding',`Rapporter lønn, forskuddstrekk og arbeidsgiveravgift for forrige måned.`,L.amelding);
-      [1,3,5,7,9,11].forEach(m=>add(y,m,15,'Arbeidsgiver','Betal forskuddstrekk og arbeidsgiveravgift','Betal for de to foregående månedene.',L.amelding));
-    }
-  }
-  return out.sort((a,b)=>a.dt-b.dt);
-}
+/* Frister: se assets/frister.js */
+const F=window.ENKFrister;
+const frister=o=>F.frister(o,iDag(),12);
 const fmtDato=d=>d.toLocaleDateString('nb-NO',{day:'numeric',month:'short'});
 const mndNavn=d=>{const t=d.toLocaleDateString('nb-NO',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
 const kortMnd=d=>d.toLocaleDateString('nb-NO',{month:'short'}).replace('.','');
@@ -251,14 +219,7 @@ function visFrister(){
   }).join('')||'<p style="padding:24px 32px">Ingen frister de neste 12 månedene med disse valgene.</p>';
   $('count').textContent=`${current.length} frister de neste 12 månedene`;
 }
-function ics(){
-  const st=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
-  const e=t=>t.replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
-  const nx=d=>{const n=new Date(d);n.setDate(n.getDate()+1);return n};
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const ev=current.map((f,i)=>['BEGIN:VEVENT',`UID:enk-${st(f.dt)}-${i}@enk-hjelpen`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${st(f.dt)}`,`DTEND;VALUE=DATE:${st(nx(f.dt))}`,`SUMMARY:${e('Frist: '+f.tittel)}`,`DESCRIPTION:${e(f.tekst+' '+f.lenke)}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Frist om 3 dager','TRIGGER:-P3D','END:VALARM','END:VEVENT'].join('\r\n'));
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ENK-hjelpen//NO','CALSCALE:GREGORIAN','X-WR-CALNAME:Skattefrister',...ev,'END:VCALENDAR'].join('\r\n');
-}
+const ics=()=>F.ics(current,3,'Skattefrister');
 const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',6000)};
 $('ics').addEventListener('click',async()=>{
   if(!current.length)return msg('Ingen frister å legge inn.');
