@@ -28,9 +28,17 @@ Deno.serve(async (req) => {
     const d = new Date(fra.getFullYear(), fra.getMonth(), 1);
     for (let i = 0; i < 16; i++, d.setMonth(d.getMonth() + 1)) {
       liste.push({ dt: new Date(d), tag: "Sett av", tittel: `Sett av ${kr} kr til skatt`,
-        tekst: "Flytt pengene til skattekontoen din. Beløpet er regnet ut fra tallene du har lagret i skattekalkulatoren.",
+        tekst: "Flytt pengene til skattekontoen din. Beløpet kommer fra sett av-assistenten på Min side.",
         lenke: "https://enk-hjelpen.pages.dev/konto.html" });
     }
+    liste.sort((a: any, b: any) => a.dt - b.dt);
+  }
+  if (o.restskatt > 0) {
+    const kr = Math.round(o.restskatt).toLocaleString("nb-NO").replace(/\u00a0/g, " ");
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1);
+    liste.push({ dt: d, tag: "Varsel", tittel: `Forskuddsskatten er for lav, rundt ${kr} kr`,
+      tekst: "Med tallene dine ser det ut til at du får restskatt. Endre skattekortet på skatteetaten.no, eller betal inn tilleggsforskudd. Se Min side for detaljer.",
+      lenke: "https://enk-hjelpen.pages.dev/konto.html" });
     liste.sort((a: any, b: any) => a.dt - b.dt);
   }
   const body = F.ics(liste, o.varsel || 7, "Skattefrister (ENK-hjelpen)");

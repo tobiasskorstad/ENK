@@ -248,7 +248,7 @@ $('arkiv').addEventListener('click',e=>{const b=e.target.closest('[data-betalt]'
 const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',5000)};
 $('ny').addEventListener('click',()=>{
   const b=beregn();
-  arkiv.push({nr:v('nr'),kunde:v('kNavn'),total:b.total,forfall:dagKey(b.forfall),betalt:false});
+  arkiv.push({nr:v('nr'),kunde:v('kNavn'),total:b.total,eks:b.eks,mva:b.mva,dato:dagKey(b.dato),forfall:dagKey(b.forfall),betalt:false});
   lagreJSON(ARKIV,arkiv);
   const n=parseInt(String(v('nr')).replace(/\D/g,''),10);
   $('nr').value=Number.isFinite(n)?n+1:'';

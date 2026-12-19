@@ -48,10 +48,11 @@ function ics(liste,varsel,navn){
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const alarm=(dager,tekst)=>['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(tekst)}`,`TRIGGER:-P${dager}D`,'END:VALARM'];
   const v=Math.max(1,Math.min(30,Math.round(varsel||3)));
+  const paaDagen=f=>f.tag==='Sett av'||f.tag==='Varsel';
   const ev=liste.map(f=>{
     const uid=`enk-${st(f.dt)}-${f.tag.toLowerCase().replace(/[^a-z]/g,'')}-${f.tittel.length}@enk-hjelpen`;
-    return ['BEGIN:VEVENT',`UID:${uid}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${st(f.dt)}`,`DTEND;VALUE=DATE:${st(nx(f.dt))}`,`SUMMARY:${e((f.tag==='Sett av'?'':'Frist: ')+f.tittel)}`,`DESCRIPTION:${e(f.tekst+' '+f.lenke)}`,'TRANSP:TRANSPARENT',
-      ...(f.tag==='Sett av'?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(f.tittel)}`,'TRIGGER;RELATED=START:PT9H','END:VALARM']:[...alarm(v,`${f.tittel} om ${v} dager`),...(v>1?alarm(1,`${f.tittel} i morgen`):[])]),'END:VEVENT'].join('\r\n');
+    return ['BEGIN:VEVENT',`UID:${uid}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${st(f.dt)}`,`DTEND;VALUE=DATE:${st(nx(f.dt))}`,`SUMMARY:${e((paaDagen(f)?'':'Frist: ')+f.tittel)}`,`DESCRIPTION:${e(f.tekst+' '+f.lenke)}`,'TRANSP:TRANSPARENT',
+      ...(paaDagen(f)?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(f.tittel)}`,'TRIGGER;RELATED=START:PT9H','END:VALARM']:[...alarm(v,`${f.tittel} om ${v} dager`),...(v>1?alarm(1,`${f.tittel} i morgen`):[])]),'END:VEVENT'].join('\r\n');
   });
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ENK-hjelpen//NO','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${e(navn||'Skattefrister')}`,'X-WR-TIMEZONE:Europe/Oslo','REFRESH-INTERVAL;VALUE=DURATION:P1D','X-PUBLISHED-TTL:P1D',...ev,'END:VCALENDAR'].join('\r\n');
 }

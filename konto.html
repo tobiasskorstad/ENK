@@ -50,6 +50,15 @@
 .result .mini{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:15px;color:#e4eaff}
 .result a{color:#fff}
 .tom{color:var(--soft)}
+.varsel{border-radius:14px;padding:14px 16px;font-size:15px;background:var(--mist)}
+.varsel.lav{background:var(--hot-soft)}
+.varsel b{display:block;margin-bottom:4px}
+.varsel p{margin:0;color:var(--soft)}
+.plan td,.plan th{padding:8px 10px}
+.plan tr.naa td{background:var(--mist);font-weight:600}
+.plan tr.forbi td:first-child{color:var(--soft)}
+.plan input{width:20px;height:20px;min-height:0;accent-color:var(--brand)}
+.plan td.r{white-space:nowrap}
 </style>
 </head>
 <body data-konto>
@@ -114,6 +123,22 @@
         <div class="num" id="saNum">–</div>
         <p id="saTxt">–</p>
         <div class="mini" id="saMini"></div>
+      </div>
+
+      <div class="kort" id="assistent">
+        <div class="sec-head" style="align-items:center"><h2>Sett av-assistent</h2><span class="pill" id="aStatus"></span></div>
+        <p>Regner ut hvor mye du bør sette av til skatt hver måned, og sjekker om forskuddsskatten din holder, så du slipper restskatt.</p>
+        <fieldset><legend>Regn ut fra</legend>
+          <div class="seg"><label><input type="radio" name="aKilde" id="aKalk" checked>Anslaget mitt</label><label><input type="radio" name="aKilde" id="aFakt">Fakturaene mine</label></div>
+        </fieldset>
+        <p class="hint" id="aKildeTxt"></p>
+        <div class="figs" id="aFigs"></div>
+        <label for="aForskudd"><span>Forskuddsskatt på skattekortet for <span class="aAar"></span></span> <small>Hele året. Du finner beløpet under Skattekort og forskuddsskatt på skatteetaten.no.</small>
+          <span class="money"><input id="aForskudd" inputmode="decimal" placeholder="0"></span></label>
+        <div class="varsel" id="aVarsel" hidden></div>
+        <h3 style="margin-top:6px">Plan for <span class="aAar"></span></h3>
+        <div class="scroll"><table class="plan"><thead><tr><th>Måned</th><th class="r">Skatt</th><th class="r" id="aMvaTh">MVA</th><th class="r">Satt av</th></tr></thead><tbody id="aPlan"></tbody></table></div>
+        <p class="hint" id="aSum"></p>
       </div>
 
       <div class="kort">
@@ -262,25 +287,94 @@ function fyllInn(i){
 }
 const lesInn=()=>({form:$('iAS').checked?'AS':'ENK',mva:$('iMva').value,ansatte:$('iAnsatte').checked,varsel:+$('iVarsel').value,settAv:$('iSettAv').checked,lagret:true});
 
-/* Skatten fra tallene i skattekalkulatoren på forsiden */
-function skattTall(){
-  const f=lesJSON('enkh',null);
-  if(!f||!('oms' in f))return null;
-  const p=window.ENK.parse, aar=f.aar26?2026:2027;
-  const ovs=p(f.oms)-p(f.kost);
-  const s=enkSkatt(p(f.lonn),ovs,aar);
-  return {aar,ovs,sum:s.sum,mnd:s.sum/12};
+/* ---------- Sett av-assistent ---------- */
+const SA='enkh-settav';
+const MND=['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+const lesSA=()=>({kilde:'kalk',forskudd:{},satt:{},...lesJSON(SA,{})});
+function assistent(form){
+  const sa=lesSA(), p=window.ENK.parse, now=new Date(), aar=now.getFullYear(), m=now.getMonth();
+  const f=lesJSON('enkh',{}), harKalk='oms' in f;
+  const lonn=p(f.lonn), kost=p(f.kost);
+  const satsAar=window.ENK.SATSER[aar]?aar:2027;
+  const start=new Date(aar,0,1), slutt=new Date(aar+1,0,1), andel=(now-start)/(slutt-start);
+  const fakt=lesJSON('enkh-faktura-arkiv',[]).map(a=>{
+    let d=a.dato?new Date(a.dato):a.forfall?new Date(new Date(a.forfall).getTime()-14*864e5):null;
+    return d&&{d,eks:Number.isFinite(a.eks)?a.eks:(a.total||0),mva:a.mva||0};
+  }).filter(x=>x&&x.d.getFullYear()===aar);
+  const kilde=sa.kilde==='fakt'?'fakt':'kalk';
+  const fMnd=Array(12).fill(0), mvaMnd=Array(12).fill(0);
+  fakt.forEach(x=>{fMnd[x.d.getMonth()]+=x.eks;mvaMnd[x.d.getMonth()]+=x.mva});
+  const hittil=fMnd.reduce((a,b)=>a+b,0);
+  const oms=kilde==='fakt'?(andel>.08?hittil/andel:hittil):p(f.oms);
+  const ovs=oms-kost;
+  const sum=form==='AS'?Math.max(0,ovs)*.22:enkSkatt(lonn,ovs,satsAar).sum;
+  const sats=ovs>0?sum/ovs:0;
+  let skatt;
+  if(kilde==='kalk')skatt=Array(12).fill(sum/12);
+  else{
+    skatt=fMnd.map((v,i)=>i<=m?Math.max(0,v-kost/12)*sats:0);
+    const brukt=skatt.reduce((a,b)=>a+b,0), igjen=11-m;
+    if(igjen>0){const rest=Math.max(0,sum-brukt)/igjen;for(let i=m+1;i<12;i++)skatt[i]=rest}
+  }
+  const forskudd=p(sa.forskudd[aar]);
+  const diff=sum-forskudd, grense=Math.max(3000,sum*.1);
+  const ferdig=skatt.reduce((a,v,i)=>a+(sa.satt[`${aar}-${i+1}`]?v:0),0);
+  // Planen teller fra måneden du begynte å bruke assistenten, så du ikke ligger «bak» for måneder før det.
+  if(!sa.start||+String(sa.start).slice(0,4)!==aar){sa.start=`${aar}-${m+1}`;lagreJSON(SA,sa)}
+  const fra=+String(sa.start).split('-')[1]-1;
+  const burde=skatt.slice(fra,m+1).reduce((a,b)=>a+b,0);
+  return {fra,sa,aar,m,kilde,harKalk,antFakt:fakt.length,hittil,oms,kost,ovs,sum,sats,skatt,mvaMnd,forskudd,diff,grense,ferdig,burde,form};
 }
+function tegnAssistent(i){
+  const A=assistent(i.form), {aar,m}=A;
+  document.querySelectorAll('.aAar').forEach(e=>e.textContent=aar);
+  $(A.kilde==='fakt'?'aFakt':'aKalk').checked=true;
+  if(document.activeElement!==$('aForskudd'))$('aForskudd').value=A.forskudd?window.ENK.tall(A.forskudd):'';
+  $('aKildeTxt').innerHTML=A.kilde==='fakt'
+    ?(A.antFakt?`${A.antFakt} ${A.antFakt===1?'faktura':'fakturaer'} i ${aar} på til sammen ${kr(A.hittil)} uten MVA. Med samme takt resten av året blir omsetningen rundt ${kr(A.oms)}. Kostnadene tas fra <a href="index.html">skattekalkulatoren</a>.`:`Du har ingen fakturaer for ${aar} ennå. Fakturaer du lager i <a href="faktura.html">fakturageneratoren</a> kommer med her.`)
+    :(A.harKalk?`Bygger på omsetningen og kostnadene du har skrevet inn i <a href="index.html">skattekalkulatoren</a>.`:`Fyll inn omsetning og kostnader i <a href="index.html">skattekalkulatoren</a>, så regner assistenten ut planen.`);
+  $('aFigs').innerHTML=[['Overskudd i år, anslag',kr(A.ovs)],['Skatt for hele året',kr(A.sum)],['Andel av overskuddet',A.ovs>0?window.ENK.pct(A.sats):'0 %'],['Satt av hittil',kr(A.ferdig)]].map(([k,v])=>`<div><span>${k}</span><strong>${v}</strong></div>`).join('');
+  // forskudd
+  const V=$('aVarsel');
+  if(!A.forskudd||A.sum<=0){V.hidden=!(A.sum>0);V.className='varsel';V.innerHTML='<b>Skriv inn forskuddsskatten din</b><p>Da sjekker assistenten om den er høy nok, så du slipper restskatt.</p>'}
+  else if(A.diff>A.grense){V.hidden=false;V.className='varsel lav';V.innerHTML=`<b>Forskuddsskatten er for lav</b><p>Du betaler ${kr(A.forskudd)}, men skatten ser ut til å bli rundt ${kr(A.sum)}. Det kan gi omtrent ${kr(A.diff)} i restskatt. Endre skattekortet på <a href="https://www.skatteetaten.no/person/skatt/skattekort/forskuddsskatt/" target="_blank" rel="noopener">skatteetaten.no</a>, eller betal inn tilleggsforskudd innen 31. mai ${aar+1} for å slippe renter.</p>`}
+  else if(-A.diff>A.grense){V.hidden=false;V.className='varsel';V.innerHTML=`<b>Forskuddsskatten er høyere enn nødvendig</b><p>Skatten ser ut til å bli rundt ${kr(A.sum)}, mens du betaler ${kr(A.forskudd)}. Du kan be om å senke forskuddet med omtrent ${kr(-A.diff)} og heller ha pengene selv.</p>`}
+  else{V.hidden=false;V.className='varsel';V.innerHTML=`<b>Forskuddsskatten ser riktig ut</b><p>Den er innenfor ${kr(A.grense)} av skatten vi regner med for ${aar}.</p>`}
+  // plan
+  const visMva=A.mvaMnd.some(v=>v>0);
+  $('aMvaTh').hidden=!visMva;
+  $('aPlan').innerHTML=A.skatt.map((v,k)=>{
+    const key=`${aar}-${k+1}`, cls=k===m?'naa':k<m?'forbi':'';
+    return `<tr class="${cls}"><td>${MND[k]}</td><td class="r">${v>0?kr(v):'–'}</td>${visMva?`<td class="r">${A.mvaMnd[k]>0?kr(A.mvaMnd[k]):'–'}</td>`:''}<td class="r"><input type="checkbox" data-mnd="${key}" aria-label="Satt av for ${MND[k]}"${A.sa.satt[key]?' checked':''}${v>0?'':' disabled'}></td></tr>`;
+  }).join('');
+  const bak=A.burde-A.ferdig;
+  const foer=A.fra>0?` Planen starter i ${MND[A.fra].toLowerCase()}, da du begynte å bruke assistenten.`:'';
+  $('aSum').textContent=A.sum>0?(bak>1?`Du ligger ${kr(bak)} bak planen. Kryss av for månedene du har satt av penger.`:'Du er i rute. Kryss av hver måned når du har flyttet pengene.')+foer+(visMva?' MVA-kolonnen er MVA du har fakturert, som skal betales inn ved neste MVA-frist.':''):'';
+  const st=$('aStatus');
+  if(A.forskudd&&A.diff>A.grense){st.className='pill hot';st.textContent='Fare for restskatt'}
+  else if(A.sum>0&&bak>1){st.className='pill amber';st.textContent=`${kr(bak)} bak`}
+  else if(A.sum>0){st.className='pill';st.textContent='I rute'}
+  else{st.className='pill';st.textContent=''}
+  return A;
+}
+function lagreSA(fn){const sa=lesSA();fn(sa);lagreJSON(SA,sa)}
+$('aKalk').addEventListener('change',()=>{lagreSA(s=>s.kilde='kalk');oppdaterAlt()});
+$('aFakt').addEventListener('change',()=>{lagreSA(s=>s.kilde='fakt');oppdaterAlt()});
+$('aForskudd').addEventListener('input',()=>{const v=window.ENK.parse($('aForskudd').value);lagreSA(s=>s.forskudd[new Date().getFullYear()]=v);clearTimeout(oppdaterAlt.t);oppdaterAlt.t=setTimeout(oppdaterAlt,400)});
+$('aForskudd').addEventListener('blur',()=>{const v=window.ENK.parse($('aForskudd').value);$('aForskudd').value=v?window.ENK.tall(v):''});
+$('aPlan').addEventListener('change',e=>{const c=e.target.closest('[data-mnd]');if(!c)return;lagreSA(s=>{if(c.checked)s.satt[c.dataset.mnd]=true;else delete s.satt[c.dataset.mnd]});oppdaterAlt()});
+function oppdaterAlt(){clearTimeout(lagreTimer);lagreTimer=setTimeout(lagreInnst,300)}
 
 let lagreTimer;
 async function lagreInnst(){
-  const i=lesInn(), s=skattTall();
-  i.settAvBelop=s?Math.round(s.mnd):0;
+  const i=lesInn(), A=tegnAssistent(i);
+  i.settAvBelop=Math.round(A.skatt[A.m]||0);
+  i.restskatt=A.forskudd&&A.diff>A.grense?Math.round(A.diff):0;
   // Hold forsiden i takt med valgene her
   const f=lesJSON('enkh',{});f.fENK=i.form==='ENK';f.fAS=i.form==='AS';f.mvaType=i.mva;f.ansatte=i.ansatte;lagreJSON('enkh',f);
   try{await K.lagreInnstillinger(i);$('innstMsg').textContent='Lagret. Kalenderen oppdaterer seg innen et døgn.'}
   catch(e){$('innstMsg').textContent='Kunne ikke lagre akkurat nå. Prøv igjen.'}
-  tegnFrister(i);tegnSettAv(i);
+  tegnFrister(i);tegnSettAv(i,A);
 }
 $('innst').addEventListener('change',()=>{clearTimeout(lagreTimer);lagreTimer=setTimeout(lagreInnst,300)});
 
@@ -295,16 +389,19 @@ function tegnFrister(i){
   }).join('')||'<p class="tom">Ingen frister de neste 12 månedene med disse valgene.</p>';
   return liste;
 }
-function tegnSettAv(i){
-  const s=skattTall(), neste=F.frister({form:i.form,mva:i.mva,ansatte:i.ansatte},iDag(),12)[0];
-  if(!s){
+function tegnSettAv(i,A){
+  A=A||tegnAssistent(i);
+  const neste=F.frister({form:i.form,mva:i.mva,ansatte:i.ansatte},iDag(),12)[0];
+  const belop=A.skatt[A.m]||0, mva=A.mvaMnd[A.m]||0;
+  $('saK').textContent=`Sett av i ${MND[A.m].toLowerCase()}`;
+  if(A.sum<=0&&!A.harKalk&&!A.antFakt){
     $('saNum').textContent='–';
-    $('saTxt').innerHTML='Fyll inn omsetning og kostnader i <a href="index.html">skattekalkulatoren</a>, så regner vi ut hva du bør sette av hver måned.';
-  }else if(s.ovs<=0){
+    $('saTxt').innerHTML='Fyll inn omsetning og kostnader i <a href="index.html">skattekalkulatoren</a>, eller lag fakturaer, så regner vi ut hva du bør sette av hver måned.';
+  }else if(A.sum<=0){
     $('saNum').textContent='0 kr';$('saTxt').textContent='Med tallene du har lagret går foretaket ikke med overskudd, så det er ingen skatt å sette av.';
   }else{
-    $('saNum').textContent=kr(s.mnd);
-    $('saTxt').innerHTML=`Regnet ut fra ${kr(s.ovs)} i overskudd for ${s.aar}. Til sammen ${kr(s.sum)} i skatt og trygdeavgift. <a href="index.html">Endre tallene</a>`;
+    $('saNum').textContent=kr(belop);
+    $('saTxt').innerHTML=`Til skatt, ut fra ${A.kilde==='fakt'?'fakturaene dine':'anslaget ditt'}. Hele året blir rundt ${kr(A.sum)}.${mva>0?` Sett også av ${kr(mva)} i MVA du har fakturert.`:''}`;
   }
   $('saMini').innerHTML=neste?`<span>Neste frist: <b>${esc(neste.tittel)}</b>, ${esc(datoTekst(neste.dt))}</span>`:'';
 }

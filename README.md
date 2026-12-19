@@ -24,3 +24,12 @@ Ingen byggesteg. Åpne filene direkte eller kjør `npx serve .`.
 ## Oppdatere satser
 
 Alle skattesatser ligger i `SATSER` og `K` øverst i `assets/core.js`. Kilde: [regjeringen.no, skattesatser](https://www.regjeringen.no/no/tema/okonomi-og-budsjett/skatter-og-avgifter/skatte-og-avgiftssatser/skattesatser-2027/id3173438/). Fristene regnes ut i `index.html` og flyttes automatisk til neste virkedag.
+
+
+## Konto, Min side og varsler
+
+- `konto.html` er Min side: innlogging (Supabase Auth, e-post og passord), sett av-assistent, neste frister, kalenderabonnement og kontoinnstillinger.
+- `assets/konto.js` lastes av `core.js` på alle sider. Når du er logget inn, synkroniseres alle localStorage-nøkler som begynner med `enkh` (unntatt de med `~`) til tabellen `profiler`.
+- `assets/frister.js` har fristlogikken. En kopi ligger i `supabase/functions/kalender/`, som lager kalenderabonnementet med varsler. Endrer du fristene, oppdater begge og deploy funksjonen på nytt.
+- Databaseoppsettet ligger i `supabase/migrations/`.
+- Supabase-prosjekt: `enk-hjelpen` (eu-north-1), gratisplan.
