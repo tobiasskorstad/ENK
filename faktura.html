@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fakturagenerator</title>
+<meta name="claude:search" content="En gratis fakturagenerator for norske enkeltpersonforetak og små AS. Du fyller inn bedriften din, kunden og fakturalinjene, og ser fakturaen som et ark ved siden av, med KID, MVA per sats, forfallsdato og alt bokføringsreglene krever. Fakturaen kan skrives ut eller lagres som PDF, og sendte fakturaer havner i en liste der du kan merke dem som betalt.">
+<meta name="description" content="Lag en faktura med KID, MVA og alt loven krever på under ett minutt, og lagre den som PDF. Gratis, uten innlogging.">
+<meta property="og:title" content="Fakturagenerator – ENK-hjelpen">
+<meta property="og:description" content="Lag en faktura med KID og MVA på under ett minutt. Gratis, uten innlogging.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.fak{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0}
+@media(max-width:980px){.fak{grid-template-columns:minmax(0,1fr)}}
+.edit{padding:clamp(20px,3vw,32px);border-right:1px solid var(--line);display:grid;gap:22px;align-content:start}
+@media(max-width:980px){.edit{border-right:0;border-bottom:1px solid var(--line)}}
+.edit details{padding:0 18px}
+.edit details .body{display:grid;gap:14px;padding-bottom:18px}
+.edit summary small{margin-left:6px}
+.warn{color:var(--hot);font-size:13px;font-weight:600}
+.warn:empty{display:none}
+.line{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr) 44px;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .desc{grid-column:1/-1}
+.line label{font-size:13px}
+.line input,.line select{min-height:44px;padding:8px 10px}
+
+.prev{padding:clamp(16px,3vw,32px);background:var(--mist);display:grid;gap:16px;align-content:start}
+.paper{background:#fff;color:#111;border-radius:6px;box-shadow:0 10px 30px -10px rgba(11,31,75,.35);padding:clamp(20px,4vw,48px);font-size:13.5px;line-height:1.45;aspect-ratio:210/297}
+@media(max-width:600px){.paper{aspect-ratio:auto}}
+.paper h2{font:700 30px "Space Grotesk",sans-serif;color:#111}
+.ph{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.ph .firma{font-weight:700;font-size:16px}
+.pmeta{display:grid;grid-template-columns:auto auto;gap:2px 16px;justify-content:end;text-align:right}
+.pmeta dt{color:#666}.pmeta dd{margin:0;font-weight:600}
+.pto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:24px}
+.pto b{display:block;font-size:11px;color:#666;font-weight:600;margin-bottom:2px}
+.paper table{font-size:13px}
+.paper th{color:#666;font-size:11px;border-bottom:1.5px solid #111;padding:6px 6px}
+.paper td{padding:7px 6px;border-bottom:1px solid #e5e5e5}
+.ptot{margin-left:auto;width:min(100%,280px);margin-top:14px}
+.ptot div{display:flex;justify-content:space-between;padding:3px 0}
+.ptot .sum{border-top:1.5px solid #111;margin-top:6px;padding-top:8px;font-weight:700;font-size:16px}
+.pay{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;padding:14px;background:#f3f5fb;border-radius:6px}
+.pay b{display:block;font-size:11px;color:#666;font-weight:600}
+.pay span{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.pnote{margin-top:18px;color:#444;white-space:pre-wrap}
+.pfoot{margin-top:28px;padding-top:10px;border-top:1px solid #e5e5e5;color:#666;font-size:11.5px}
+.arkiv .row{display:grid;grid-template-columns:5em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.arkiv .row:last-child{border-bottom:0}
+@media(max-width:560px){.arkiv .row{grid-template-columns:minmax(0,1fr) auto}}
+.arkiv .betalt{opacity:.6}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*:not(main),.edit,.prev>.actions,.prev>.hint,#arkivSec,.hero{display:none!important}
+  main,.app,.panel,.fak,.prev{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+  .paper{box-shadow:none;border-radius:0;aspect-ratio:auto;min-height:297mm;padding:18mm}
+}
+</style>
+</head>
+<body>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1>Lag en faktura på under ett minutt</h1>
+    <p class="lead">Med KID, MVA per sats, forfallsdato og alt bokføringsreglene krever. Bedriften din huskes til neste gang, og fakturanummeret går opp av seg selv.</p>
+  </div>
+</div></section>
+
+<main class="wrap app">
+  <div class="panel"><div class="fak">
+    <form class="edit" id="f" autocomplete="off">
+      <details id="dSelger">
+        <summary>Din bedrift <small id="selgerKort"></small></summary>
+        <div class="body">
+          <label for="sNavn">Navn på bedriften<input id="sNavn" placeholder="Kari Nordmann Design"></label>
+          <div class="two">
+            <label for="sOrg">Organisasjonsnummer<input id="sOrg" inputmode="numeric" placeholder="9 siffer"><span class="warn" id="wOrg"></span></label>
+            <label for="sKonto">Kontonummer<input id="sKonto" inputmode="numeric" placeholder="11 siffer"><span class="warn" id="wKonto"></span></label>
+          </div>
+          <label for="sAdr">Adresse<textarea id="sAdr" rows="2" placeholder="Gateadresse&#10;Postnummer og sted"></textarea></label>
+          <div class="two">
+            <label for="sEpost">E-post<input id="sEpost" type="email"></label>
+            <label for="sTlf">Telefon<input id="sTlf" type="tel"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="sMva">Bedriften er registrert i Merverdiavgiftsregisteret</label>
+          <label class="check"><input type="checkbox" id="sFr">Bedriften er registrert i Foretaksregisteret</label>
+          <p class="hint">Aksjeselskap skal alltid ha med «Foretaksregisteret» på fakturaen.</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Kunde</summary>
+        <div class="body">
+          <label for="kNavn">Kundens navn<input id="kNavn" value="Fjordlys Kafé AS"></label>
+          <label for="kAdr">Adresse<textarea id="kAdr" rows="2">Strandgata 12
+5013 Bergen</textarea></label>
+          <div class="two">
+            <label for="kOrg">Kundens org.nr. <small>valgfritt</small><input id="kOrg" inputmode="numeric"></label>
+            <label for="kRef">Deres referanse <small>valgfritt</small><input id="kRef" value="Ola Hansen"></label>
+          </div>
+        </div>
+      </details>
+
+      <div class="two">
+        <label for="nr">Fakturanummer<input id="nr" inputmode="numeric" value="1001"></label>
+        <label for="dato">Fakturadato<input id="dato" type="date"></label>
+        <label for="frist">Betalingsfrist
+          <select id="frist"><option value="10">10 dager</option><option value="14" selected>14 dager</option><option value="20">20 dager</option><option value="30">30 dager</option></select></label>
+        <label for="lev">Leveringsdato eller periode<input id="lev" value="November 2026"></label>
+      </div>
+
+      <div>
+        <h3>Fakturalinjer</h3>
+        <div id="linjer"></div>
+        <div class="actions" style="margin-top:12px"><button type="button" class="ghost" id="nyLinje">Legg til linje</button></div>
+      </div>
+
+      <label for="notat">Melding til kunden <small>valgfritt</small><textarea id="notat" rows="2">Takk for oppdraget!</textarea></label>
+      <label class="check"><input type="checkbox" id="kid" checked>Lag KID-nummer</label>
+    </form>
+
+    <div class="prev">
+      <div class="actions">
+        <button type="button" class="brand" id="skriv">Skriv ut eller lagre som PDF</button>
+        <button type="button" class="ghost" id="ny">Ny faktura</button>
+        <span class="status" id="msg" role="status"></span>
+      </div>
+      <p class="hint">Velg «Lagre som PDF» i utskriftsvinduet for å få en PDF du kan sende på e-post. Kundenavn og linjer er eksempler.</p>
+      <article class="paper" id="paper" aria-label="Forhåndsvisning av fakturaen"></article>
+    </div>
+  </div></div>
+</main>
+
+<section class="band tint" id="arkivSec"><div class="wrap">
+  <div class="sec-head"><h2>Fakturaene dine</h2><p>Når du trykker «Ny faktura», lagres den forrige her. Listen finnes bare i denne nettleseren.</p></div>
+  <div class="panel pad arkiv" id="arkiv"></div>
+</div></section>
+
+<footer class="band" data-felles data-kilder='Krav til faktura: <a href="https://info.altinn.no/en/start-and-run-business/accounts-and-auditing/accounting/invoices-sales-documentation/">Altinn</a>|KID beregnes med MOD10 (Luhn), som de fleste banker godtar'></footer>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {$,kr,tall,parse,esc,pad,dagKey,iDag,lesJSON,lagreJSON}=window.ENK;
+const NOKKEL='enkh-faktura', ARKIV='enkh-faktura-arkiv';
+let linjer=lesJSON(NOKKEL+'-linjer',[{t:'Logo og visuell profil',a:1,p:18000,m:25},{t:'Nettside, design og oppsett',a:12,p:950,m:25}]);
+let arkiv=lesJSON(ARKIV,[]);
+const FELT=['sNavn','sOrg','sKonto','sAdr','sEpost','sTlf','sMva','sFr','kNavn','kAdr','kOrg','kRef','nr','dato','frist','lev','notat','kid'];
+const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
+
+/* Kontrollsiffer */
+const mod11=(s,w)=>{const d=s.replace(/\D/g,'');if(d.length!==w.length+1)return false;const sum=w.reduce((a,x,i)=>a+x*+d[i],0);let k=11-sum%11;if(k===11)k=0;return k!==10&&k===+d[w.length]};
+const okOrg=s=>mod11(s,[3,2,7,6,5,4,3,2]);
+const okKonto=s=>mod11(s,[5,4,3,2,7,6,5,4,3,2]);
+const luhn=base=>{let sum=0,dbl=true;for(let i=base.length-1;i>=0;i--){let n=+base[i];if(dbl){n*=2;if(n>9)n-=9}sum+=n;dbl=!dbl}return (10-sum%10)%10};
+const lagKid=nr=>{const b=String(nr).replace(/\D/g,'').padStart(7,'0');return b+luhn(b)};
+const fmtOrg=s=>{const d=s.replace(/\D/g,'');return d.length===9?d.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'):s};
+const fmtKonto=s=>{const d=s.replace(/\D/g,'');return d.length===11?d.replace(/(\d{4})(\d{2})(\d{5})/,'$1.$2.$3'):s};
+const fmtDato=d=>d?d.toLocaleDateString('nb-NO',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const lesDato=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):iDag()};
+
+function tegnLinjer(){
+  const mvaReg=$('sMva').checked;
+  $('linjer').innerHTML=linjer.map((l,i)=>`<div class="line" data-i="${i}">
+    <label class="desc">Beskrivelse<input data-k="t" value="${esc(l.t)}"></label>
+    <label>Antall<input data-k="a" inputmode="decimal" value="${esc(tall(l.a,l.a%1?2:0))}"></label>
+    <label>Pris per stk.<input data-k="p" inputmode="decimal" value="${esc(tall(l.p,l.p%1?2:0))}"></label>
+    <label>MVA<select data-k="m"${mvaReg?'':' disabled'}>${[25,15,12,0].map(x=>`<option value="${x}"${(mvaReg?l.m:0)==x?' selected':''}>${x} %</option>`).join('')}</select></label>
+    <button type="button" class="ghost icon" data-del="${i}" aria-label="Fjern linje ${i+1}">✕</button></div>`).join('');
+}
+$('linjer').addEventListener('input',e=>{const r=e.target.closest('.line');if(!r)return;const l=linjer[+r.dataset.i],k=e.target.dataset.k;l[k]=k==='t'?e.target.value:parse(e.target.value);oppdater()});
+$('linjer').addEventListener('change',e=>{if(e.target.dataset.k==='m'){linjer[+e.target.closest('.line').dataset.i].m=+e.target.value;oppdater()}});
+$('linjer').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;linjer.splice(+d.dataset.del,1);if(!linjer.length)linjer.push({t:'',a:1,p:0,m:25});tegnLinjer();oppdater()});
+$('nyLinje').addEventListener('click',()=>{linjer.push({t:'',a:1,p:0,m:$('sMva').checked?25:0});tegnLinjer();oppdater();const ins=$('linjer').querySelectorAll('.line:last-child input');ins[0]&&ins[0].focus()});
+
+function beregn(){
+  const mvaReg=$('sMva').checked;
+  const rader=linjer.map(l=>{const sats=mvaReg?l.m:0,netto=(l.a||0)*(l.p||0);return{...l,sats,netto,mva:netto*sats/100}});
+  const eks=rader.reduce((a,r)=>a+r.netto,0);
+  const perSats={};rader.forEach(r=>{if(r.sats)perSats[r.sats]=(perSats[r.sats]||0)+r.mva});
+  const mva=Object.values(perSats).reduce((a,b)=>a+b,0);
+  const dato=lesDato(v('dato')), forfall=new Date(dato);forfall.setDate(forfall.getDate()+(+v('frist')));
+  return {mvaReg,rader,eks,perSats,mva,total:eks+mva,dato,forfall,kid:v('kid')?lagKid(v('nr')):''};
+}
+
+function oppdater(){
+  const b=beregn(), mvaReg=b.mvaReg;
+  const org=v('sOrg'),konto=v('sKonto');
+  $('wOrg').textContent=org&&!okOrg(org)?'Sjekk nummeret. Kontrollsifferet stemmer ikke.':'';
+  $('wKonto').textContent=konto&&!okKonto(konto)?'Sjekk nummeret. Kontrollsifferet stemmer ikke.':'';
+  $('selgerKort').textContent=v('sNavn')?'· '+v('sNavn'):'· fyll ut én gang';
+  const orgLinje=org?`Org.nr. ${esc(fmtOrg(org))}${mvaReg?' MVA':''}${v('sFr')?' Foretaksregisteret':''}`:'';
+  const satser=Object.keys(b.perSats).sort((a,c)=>c-a);
+  $('paper').innerHTML=`
+    <div class="ph">
+      <div><div class="firma">${esc(v('sNavn')||'Din bedrift')}</div><div style="white-space:pre-line">${esc(v('sAdr'))}</div>${orgLinje?`<div>${orgLinje}</div>`:''}</div>
+      <div><h2>Faktura</h2><dl class="pmeta"><dt>Fakturanr.</dt><dd>${esc(v('nr'))}</dd><dt>Fakturadato</dt><dd>${fmtDato(b.dato)}</dd><dt>Forfallsdato</dt><dd>${fmtDato(b.forfall)}</dd></dl></div>
+    </div>
+    <div class="pto">
+      <div><b>Faktureres til</b><strong>${esc(v('kNavn'))}</strong><div style="white-space:pre-line">${esc(v('kAdr'))}</div>${v('kOrg')?`<div>Org.nr. ${esc(fmtOrg(v('kOrg')))}</div>`:''}</div>
+      <div>${v('kRef')?`<b>Deres referanse</b>${esc(v('kRef'))}<br><br>`:''}${v('lev')?`<b>Levert</b>${esc(v('lev'))}`:''}</div>
+    </div>
+    <table><thead><tr><th>Beskrivelse</th><th class="r">Antall</th><th class="r">Pris</th>${mvaReg?'<th class="r">MVA</th>':''}<th class="r">Beløp</th></tr></thead>
+    <tbody>${b.rader.map(r=>`<tr><td>${esc(r.t)}</td><td class="r">${tall(r.a,r.a%1?2:0)}</td><td class="r">${tall(r.p,2)}</td>${mvaReg?`<td class="r">${r.sats} %</td>`:''}<td class="r">${tall(r.netto,2)}</td></tr>`).join('')}</tbody></table>
+    <div class="ptot">
+      <div><span>${mvaReg?'Sum uten MVA':'Sum'}</span><span>${kr(b.eks,2)}</span></div>
+      ${satser.map(s=>`<div><span>MVA ${s} % av ${kr(b.rader.filter(r=>r.sats==s).reduce((a,r)=>a+r.netto,0),2)}</span><span>${kr(b.perSats[s],2)}</span></div>`).join('')}
+      <div class="sum"><span>Å betale</span><span>${kr(b.total,2)}</span></div>
+    </div>
+    <div class="pay">
+      <div><b>Kontonummer</b><span>${esc(fmtKonto(konto))||'–'}</span></div>
+      ${b.kid?`<div><b>KID</b><span>${b.kid}</span></div>`:''}
+      <div><b>Forfallsdato</b><span>${fmtDato(b.forfall)}</span></div>
+      <div><b>Beløp</b><span>${kr(b.total,2)}</span></div>
+    </div>
+    ${v('notat')?`<div class="pnote">${esc(v('notat'))}</div>`:''}
+    <div class="pfoot">${[v('sNavn'),v('sEpost'),v('sTlf')].filter(Boolean).map(esc).join(' · ')}${mvaReg?'':'<br>Bedriften er ikke registrert i Merverdiavgiftsregisteret.'}</div>`;
+  lagre();
+}
+
+function lagre(){
+  lagreJSON(NOKKEL,Object.fromEntries(FELT.map(i=>[i,v(i)])));
+  lagreJSON(NOKKEL+'-linjer',linjer);
+}
+function last(){
+  const d=lesJSON(NOKKEL,null);
+  if(d)FELT.forEach(i=>{if(i in d){const e=$(i);if(e.type==='checkbox')e.checked=d[i];else e.value=d[i]}});
+  if(!$('dato').value)$('dato').value=dagKey(iDag());
+  if(!v('sNavn'))$('dSelger').open=true;
+}
+
+function tegnArkiv(){
+  const el=$('arkiv');
+  if(!arkiv.length){el.innerHTML='<p class="hint" style="margin:0">Ingen fakturaer ennå. Når du lager en ny faktura, havner den forrige her.</p>';return}
+  const idag=iDag();
+  el.innerHTML=arkiv.slice().reverse().map((a,j)=>{const i=arkiv.length-1-j,ff=lesDato(a.forfall),forsinket=!a.betalt&&ff<idag;
+    return `<div class="row${a.betalt?' betalt':''}"><strong>#${esc(a.nr)}</strong><div><div>${esc(a.kunde)}</div><small>Forfall ${fmtDato(ff)}${forsinket?' · <span class="warn">forfalt</span>':''}${a.betalt?' · betalt':''}</small></div><strong>${kr(a.total,2)}</strong><button type="button" class="ghost" data-betalt="${i}">${a.betalt?'Angre betalt':'Merk betalt'}</button></div>`}).join('')+
+    `<p class="hint" style="margin:14px 0 0">Utestående: ${kr(arkiv.filter(a=>!a.betalt).reduce((s,a)=>s+a.total,0),2)}</p>`;
+}
+$('arkiv').addEventListener('click',e=>{const b=e.target.closest('[data-betalt]');if(!b)return;const a=arkiv[+b.dataset.betalt];a.betalt=!a.betalt;lagreJSON(ARKIV,arkiv);tegnArkiv()});
+
+const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',5000)};
+$('ny').addEventListener('click',()=>{
+  const b=beregn();
+  arkiv.push({nr:v('nr'),kunde:v('kNavn'),total:b.total,forfall:dagKey(b.forfall),betalt:false});
+  lagreJSON(ARKIV,arkiv);
+  const n=parseInt(String(v('nr')).replace(/\D/g,''),10);
+  $('nr').value=Number.isFinite(n)?n+1:'';
+  $('dato').value=dagKey(iDag());
+  ['kNavn','kAdr','kOrg','kRef','lev'].forEach(i=>$(i).value='');
+  linjer=[{t:'',a:1,p:0,m:$('sMva').checked?25:0}];
+  tegnLinjer();oppdater();tegnArkiv();
+  msg(`Faktura ${n} er lagret i listen. Klar for faktura ${n+1}.`);
+  $('kNavn').focus();
+});
+$('skriv').addEventListener('click',()=>{
+  if(!v('sNavn')||!v('sOrg')){$('dSelger').open=true;msg('Fyll inn navn og organisasjonsnummer for bedriften din først.');$('sNavn').focus();return}
+  try{window.print()}catch(e){}
+  if(window.claude)msg('Utskrift virker ikke i forhåndsvisningen her. Åpne siden på enk-hjelpen.pages.dev for å lagre som PDF.');
+});
+
+last();tegnLinjer();oppdater();tegnArkiv();
+FELT.forEach(i=>{$(i).addEventListener('input',oppdater);$(i).addEventListener('change',()=>{if(i==='sMva')tegnLinjer();oppdater()})});
+}
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

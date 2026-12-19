@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVA-kalkulator</title>
+<meta name="claude:search" content="En norsk MVA-kalkulator. Du skriver inn et beløp, velger sats på 25, 15, 12 eller 0 prosent og om beløpet er med eller uten MVA, og ser beløpet uten MVA, MVA-en og totalen. Under kan du regne ut hva du skal betale eller få tilbake for en MVA-termin.">
+<meta name="description" content="Legg til eller trekk ut MVA med 25, 15 eller 12 prosent, og regn ut hva du skal betale for MVA-terminen.">
+<meta property="og:title" content="MVA-kalkulator – ENK-hjelpen">
+<meta property="og:description" content="Legg til eller trekk ut MVA, og regn ut MVA-oppgjøret for terminen.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px;border-top:1.5px solid var(--ink)}
+.eq div{padding:16px 12px 8px 0}
+.eq span{display:block;color:var(--soft);font-size:14px}
+.eq strong{font:600 26px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.eq{grid-template-columns:minmax(0,1fr)}}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.rate{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.rate b{display:block;font:700 40px "Space Grotesk",sans-serif;color:var(--brand-ink)}
+.rate p{color:var(--soft);margin:6px 0 0;font-size:15px}
+.copyrow{margin-top:18px}
+</style>
+</head>
+<body>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1>MVA-kalkulator</h1>
+    <p class="lead">Regn ut MVA på en faktura, trekk MVA ut av en kvittering, eller se hva du skal betale for terminen.</p>
+  </div>
+</div></section>
+
+<section class="wrap app" aria-label="MVA-kalkulator">
+  <div class="panel"><div class="calc">
+    <form class="inputs" id="f" autocomplete="off">
+      <h2>Ett beløp</h2>
+      <label for="belop">Beløp
+        <span class="money"><input id="belop" inputmode="decimal" value="10 000"></span></label>
+      <fieldset><legend>Beløpet er</legend>
+        <div class="seg"><label><input type="radio" name="retn" id="uten" checked>Uten MVA</label><label><input type="radio" name="retn" id="med">Med MVA</label></div>
+      </fieldset>
+      <fieldset><legend>Sats</legend>
+        <div class="seg">
+          <label><input type="radio" name="sats" id="s25" value="25" checked>25 %</label>
+          <label><input type="radio" name="sats" id="s15" value="15">15 %</label>
+          <label><input type="radio" name="sats" id="s12" value="12">12 %</label>
+          <label><input type="radio" name="sats" id="s0" value="0">0 %</label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="out" aria-live="polite">
+      <div class="result">
+        <div class="k" id="rk">MVA å legge på</div>
+        <div class="num" id="mva">–</div>
+        <p id="rtxt">–</p>
+      </div>
+      <div class="eq">
+        <div><span>Uten MVA</span><strong id="eks">–</strong></div>
+        <div><span>MVA</span><strong id="mva2">–</strong></div>
+        <div><span>Med MVA</span><strong id="inkl">–</strong></div>
+      </div>
+      <div class="actions copyrow"><button type="button" class="ghost" id="kopier">Kopier tallene</button><span class="status" id="msg" role="status"></span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="wrap" style="margin-bottom:clamp(48px,7vw,96px)" aria-label="MVA-oppgjør">
+  <div class="panel"><div class="calc">
+    <form class="inputs" id="f2" autocomplete="off">
+      <h2>MVA-oppgjør for terminen</h2>
+      <label for="salg">Salg i terminen, med 25 % MVA <small>Summen av fakturaene du har sendt</small>
+        <span class="money"><input id="salg" inputmode="decimal" value="125 000"></span></label>
+      <label for="kjop">Innkjøp til bedriften, med 25 % MVA <small>Bare det du har fradragsrett for, med gyldig faktura</small>
+        <span class="money"><input id="kjop" inputmode="decimal" value="18 750"></span></label>
+      <p class="hint">Bruker du flere satser, legg dem inn hver for seg på MVA-meldingen. Dette er et overslag.</p>
+    </form>
+    <div class="out" aria-live="polite">
+      <div class="result" id="oppBox">
+        <div class="k" id="oppK">Du skal betale</div>
+        <div class="num" id="opp">–</div>
+        <p id="oppTxt">–</p>
+      </div>
+      <div class="eq">
+        <div><span>Utgående MVA (salg)</span><strong id="ut">–</strong></div>
+        <div><span>Inngående MVA (kjøp)</span><strong id="inn">–</strong></div>
+        <div><span>Å betale</span><strong id="netto">–</strong></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="band tint"><div class="wrap">
+  <div class="sec-head"><h2>Hvilken sats gjelder?</h2><p>De vanligste tilfellene. Sjekk alltid hos Skatteetaten hvis du er usikker.</p></div>
+  <div class="rates">
+    <div class="rate"><b>25 %</b><h3>Alminnelig sats</h3><p>De fleste varer og tjenester, som konsulenttjenester, design, håndverk og servering på restaurant.</p></div>
+    <div class="rate"><b>15 %</b><h3>Mat og drikke</h3><p>Næringsmidler fra butikk og mat til å ta med. Alkohol og tobakk har 25 %.</p></div>
+    <div class="rate"><b>12 %</b><h3>Transport og opplevelser</h3><p>Persontransport, hotellovernatting, kino, museer og fornøyelsesparker.</p></div>
+    <div class="rate"><b>0 %</b><h3>Nullsats</h3><p>Blant annet aviser og bøker, og eksport. Du får fortsatt trekke fra MVA på innkjøp.</p></div>
+  </div>
+</div></section>
+
+<footer class="band" data-felles data-kilder='MVA-satser: <a href="https://www.skatteetaten.no/bedrift-og-organisasjon/avgifter/mva/">Skatteetaten</a>'></footer>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {$,kr,num,husk,pengefelt}=window.ENK;
+let siste='';
+function regn(){
+  const b=num('belop'), r=+document.querySelector('input[name=sats]:checked').value/100, med=$('med').checked;
+  const eks=med?b/(1+r):b, mva=eks*r, inkl=eks+mva;
+  $('rk').textContent=med?'MVA i beløpet':'MVA å legge på';
+  $('mva').textContent=kr(mva,2);
+  $('rtxt').textContent=med?`${kr(b,2)} med MVA er ${kr(eks,2)} uten MVA.`:`Kunden betaler ${kr(inkl,2)} med MVA.`;
+  $('eks').textContent=kr(eks,2);$('mva2').textContent=kr(mva,2);$('inkl').textContent=kr(inkl,2);
+  siste=`Uten MVA: ${kr(eks,2)}\nMVA (${r*100} %): ${kr(mva,2)}\nMed MVA: ${kr(inkl,2)}`;
+}
+function opp(){
+  const ut=num('salg')*.2, inn=num('kjop')*.2, n=ut-inn;
+  $('ut').textContent=kr(ut);$('inn').textContent=kr(inn);$('netto').textContent=kr(n);
+  $('oppK').textContent=n>=0?'Du skal betale':'Du får tilbake';
+  $('opp').textContent=kr(Math.abs(n));
+  $('oppTxt').textContent=n>=0?'Betal innen fristen for terminen. Se fristene på forsiden.':'Når du har kjøpt mer enn du har solgt, betaler Skatteetaten ut differansen etter at meldingen er behandlet.';
+}
+$('kopier').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(siste);$('msg').textContent='Kopiert.'}catch(e){$('msg').textContent='Kunne ikke kopiere.'}setTimeout(()=>$('msg').textContent='',4000)});
+husk('enkh-mva',['belop','uten','med','s25','s15','s12','s0','salg','kjop']);
+pengefelt(['belop'],regn);pengefelt(['salg','kjop'],opp);
+document.querySelectorAll('#f input[type=radio]').forEach(e=>e.addEventListener('change',regn));
+regn();opp();
+}
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

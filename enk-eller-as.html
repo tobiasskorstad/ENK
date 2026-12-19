@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENK eller AS</title>
+<meta name="claude:search" content="En veileder for norske gründere som skal velge mellom enkeltpersonforetak og aksjeselskap. Den sammenligner skatten for ENK, AS med lønn og AS med utbytte for overskuddet ditt, gir en anbefaling ut fra fem spørsmål, og har en sjekkliste for å starte bedriften med gebyrer og krav.">
+<meta name="description" content="Bør du starte enkeltpersonforetak eller aksjeselskap? Sammenlign skatten, svar på fem spørsmål og få en sjekkliste for oppstarten.">
+<meta property="og:title" content="ENK eller AS? – ENK-hjelpen">
+<meta property="og:description" content="Sammenlign skatten for ENK og AS, og få en sjekkliste for oppstarten.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:4px}
+.alt{border:1.5px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}
+.alt.best{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.alt h3{font-size:16px}
+.alt .big{font:700 26px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.alt dl{display:grid;gap:2px;margin:8px 0 0;font-size:14px}
+.alt dt{color:var(--soft);margin-top:6px}.alt dd{margin:0;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.alt .pill{justify-self:start}
+.bars{display:grid;gap:10px;margin-top:22px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;font-size:15px}
+.bar .t{height:14px;border-radius:7px;background:var(--mist);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--seg2);border-radius:7px}
+.bar.best i{background:var(--brand)}
+.bar em{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) auto}.bar .t{grid-column:1/-1;order:3}}
+.q{display:grid;gap:22px}
+.q fieldset .seg{flex-wrap:wrap}
+.verdict{border-radius:16px;padding:24px;background:var(--dark);color:#fff;display:grid;gap:10px;align-content:start}
+.verdict .num{font-size:clamp(36px,5vw,52px)}
+.verdict ul{margin:0;padding-left:1.2em;color:#d6def8;display:grid;gap:6px}
+.meterAB{display:flex;justify-content:space-between;font-size:13px;color:#c3cdee;margin-top:4px}
+.track{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#9db2ff,#2f5cff)}
+.track b{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--hot);transform:translate(-50%,-50%);transition:left .3s}
+.tabs{margin-bottom:18px}
+.list{display:grid;gap:0}
+.list label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}
+.list label:last-child{border-bottom:0}
+.list input{width:22px;height:22px;min-height:0;accent-color:var(--brand);margin-top:2px}
+.list strong{display:block;font-weight:600}
+.list span{color:var(--soft);font-size:15px}
+.list label:has(input:checked) strong{text-decoration:line-through;color:var(--soft)}
+.prog{font-weight:600;color:var(--brand-ink)}
+</style>
+</head>
+<body>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1>ENK eller AS?</h1>
+    <p class="lead">Sammenlign skatten for overskuddet ditt, svar på fem spørsmål, og få en sjekkliste for å starte. Kalkulatoren gir et overslag, ikke et fasitsvar.</p>
+  </div>
+</div></section>
+
+<section class="wrap app" aria-label="Skattesammenligning">
+  <div class="panel"><div class="calc">
+    <form class="inputs" id="f" autocomplete="off">
+      <h2>Sammenlign skatten</h2>
+      <label for="ovs">Overskudd før du tar ut noe <small>Omsetning minus kostnader i året</small>
+        <span class="money"><input id="ovs" inputmode="decimal" value="900 000"></span></label>
+      <label for="uttak">Det du trenger å bruke privat i året <small>Etter skatt</small>
+        <span class="money"><input id="uttak" inputmode="decimal" value="420 000"></span></label>
+      <label for="ekstra">Ekstra kostnader med AS i året <small>Regnskapsfører, årsoppgjør, eventuelt revisor</small>
+        <span class="money"><input id="ekstra" inputmode="decimal" value="15 000"></span></label>
+      <fieldset><legend>Skatteår</legend>
+        <div class="seg"><label><input type="radio" name="aar" id="aar27" checked>2027</label><label><input type="radio" name="aar" id="aar26">2026</label></div>
+      </fieldset>
+      <p class="hint">Eksempeltall. Utbytteskatten bruker faktoren for 2026 (effektivt 37,84 %), og skjermingsfradrag er ikke med.</p>
+    </form>
+    <div class="out" aria-live="polite">
+      <div class="cmp" id="cmp"></div>
+      <div class="bars" id="bars"></div>
+      <p class="hint" id="cmpTxt" style="margin-top:16px"></p>
+    </div>
+  </div></div>
+</section>
+
+<section class="band tint" id="sporsmal"><div class="wrap">
+  <div class="sec-head"><h2>Fem spørsmål</h2><p>Skatt er bare én del av valget. Ansvar, eiere og hvor enkelt du vil ha det betyr ofte mer.</p></div>
+  <div class="panel"><div class="calc">
+    <form class="inputs q" id="q">
+      <fieldset><legend>1. Hvor stort overskudd regner du med de neste årene?</legend><div class="seg">
+        <label><input type="radio" name="q1" id="q1a" value="e2" checked>Under 300 000 kr</label><label><input type="radio" name="q1" id="q1b" value="0">300 000–700 000 kr</label><label><input type="radio" name="q1" id="q1c" value="a2">Over 700 000 kr</label></div></fieldset>
+      <fieldset><legend>2. Kan bedriften få store krav mot seg, som gjeld, erstatning eller store innkjøp?</legend><div class="seg">
+        <label><input type="radio" name="q2" id="q2a" value="e1" checked>Lite sannsynlig</label><label><input type="radio" name="q2" id="q2b" value="a2">Ja, det kan skje</label></div></fieldset>
+      <fieldset><legend>3. Skal dere være flere eiere, eller vil du hente investorer?</legend><div class="seg">
+        <label><input type="radio" name="q3" id="q3a" value="e1" checked>Nei, bare meg</label><label><input type="radio" name="q3" id="q3b" value="a3">Ja</label></div></fieldset>
+      <fieldset><legend>4. Vil du la overskudd stå i bedriften for å investere senere?</legend><div class="seg">
+        <label><input type="radio" name="q4" id="q4a" value="e1" checked>Nei, jeg tar ut det meste</label><label><input type="radio" name="q4" id="q4b" value="a2">Ja</label></div></fieldset>
+      <fieldset><legend>5. Hvor viktig er det at det er enkelt og billig å drive?</legend><div class="seg">
+        <label><input type="radio" name="q5" id="q5a" value="e2" checked>Veldig viktig</label><label><input type="radio" name="q5" id="q5b" value="0">Ikke så viktig</label></div></fieldset>
+    </form>
+    <div class="out">
+      <div class="verdict" aria-live="polite">
+        <span id="vK">Ut fra svarene dine passer</span>
+        <div class="num" id="vForm">–</div>
+        <div class="track" aria-hidden="true"><b id="vDot" style="left:50%"></b></div>
+        <div class="meterAB"><span>ENK</span><span>AS</span></div>
+        <ul id="vWhy"></ul>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="sjekkliste"><div class="wrap">
+  <div class="sec-head"><h2>Sjekkliste for oppstart</h2><p>Huk av etter hvert. Listen huskes i nettleseren din. <span class="prog" id="prog"></span></p></div>
+  <div class="panel pad" style="margin-top:32px">
+    <div class="seg tabs"><label><input type="radio" name="tab" id="tENK" checked>Enkeltpersonforetak</label><label><input type="radio" name="tab" id="tAS">Aksjeselskap</label></div>
+    <div class="list" id="list"></div>
+  </div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+  <div class="sec-head"><h2>Forskjellene kort fortalt</h2></div>
+  <div class="scroll" style="margin-top:28px"><table class="panel" style="min-width:560px">
+    <thead><tr><th></th><th>Enkeltpersonforetak</th><th>Aksjeselskap</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ansvar</strong></td><td>Du er personlig ansvarlig for all gjeld i foretaket.</td><td>Du risikerer i utgangspunktet bare pengene du har satt inn i selskapet.</td></tr>
+      <tr><td><strong>Oppstart</strong></td><td>Ingen krav til kapital. Gebyr 2 181 kr i Enhetsregisteret (2026).</td><td>Minst 30 000 kr i aksjekapital. Gebyr 6 825 kr (2026).</td></tr>
+      <tr><td><strong>Skatt</strong></td><td>Overskuddet skattes som din personinntekt, enten du tar det ut eller ikke.</td><td>Selskapet betaler 22 %. Du betaler skatt på lønn eller utbytte når du tar ut penger.</td></tr>
+      <tr><td><strong>Regnskap</strong></td><td>Enklere. Ikke krav om årsregnskap for de fleste små foretak.</td><td>Årsregnskap til Brønnøysund og aksjonærregisteroppgave hvert år.</td></tr>
+      <tr><td><strong>Sykepenger</strong></td><td>80 % fra dag 17, med mindre du kjøper tilleggsforsikring hos Nav.</td><td>Tar du lønn, har du samme rettigheter som andre ansatte.</td></tr>
+      <tr><td><strong>Eiere</strong></td><td>Bare én eier.</td><td>Flere eiere og investorer er enkelt.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band" data-felles data-kilder='Gebyrer: <a href="https://www.brreg.no/bedrift/gebyr/">Brønnøysundregistrene</a>|Utbytteskatt: <a href="https://www.skatteetaten.no/nn/tabellar-og-satsar/faktor-for-oppjustering-av-gevinsttap-eller-utbytte-pa-aksjar/">Skatteetaten, oppjusteringsfaktor</a>'></footer>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {$,kr,pct,num,skatt,enkSkatt,K,husk,pengefelt,lesJSON,lagreJSON}=window.ENK;
+const UTB=K.ALM*K.UTBYTTE_FAKTOR;
+
+/* Lønn som gir ønsket beløp etter skatt */
+function lonnFor(netto,aar){let lo=0,hi=Math.max(2e5,netto*3);for(let i=0;i<60;i++){const m=(lo+hi)/2;(m-skatt(m,0,aar).sum<netto)?lo=m:hi=m}return hi}
+
+function sammenlign(){
+  const aar=$('aar26').checked?2026:2027;
+  const O=Math.max(0,num('ovs')), U=Math.max(0,num('uttak')), X=Math.max(0,num('ekstra'));
+  // ENK: hele overskuddet skattes i år
+  const eS=enkSkatt(0,O,aar).sum;
+  const enk={navn:'Enkeltpersonforetak',skattNaa:eS,privat:O-eS,igjen:0,alt:eS,merk:'Hele overskuddet skattes i år, også det du ikke bruker.'};
+  // AS med lønn
+  const L=lonnFor(U,aar), pS=skatt(L,0,aar).sum, aga=L*K.AGA;
+  const r1=O-X-L-aga, s1=Math.max(0,r1)*K.ALM, igjen1=r1-s1;
+  const lonn={navn:'AS, lønn til deg',skattNaa:pS+aga+s1,privat:U,igjen:igjen1,alt:pS+aga+s1+Math.max(0,igjen1)*UTB,merk:`Lønn på ${kr(L)}. Gir pensjonsopptjening og sykepenger som ansatt.`};
+  // AS med utbytte
+  const D=U/(1-UTB), r2=O-X, s2=Math.max(0,r2)*K.ALM, etter=r2-s2, igjen2=etter-D;
+  const utb={navn:'AS, utbytte til deg',skattNaa:s2+D*UTB,privat:U,igjen:igjen2,alt:s2+Math.max(0,etter)*UTB,merk:'Ingen lønn gir verken pensjonspoeng eller sykepenger.'};
+  const alle=[enk,lonn,utb];
+  const best=alle.reduce((a,b)=>b.skattNaa<a.skattNaa?b:a);
+  const fmtIgjen=a=>a===enk?'Står igjen privat':'Står igjen i selskapet';
+  $('cmp').innerHTML=alle.map(a=>`<div class="alt${a===best?' best':''}">${a===best?'<span class="pill">Lavest skatt i år</span>':''}<h3>${a.navn}</h3><span class="hint">Skatt og avgifter i år</span><div class="big">${kr(a.skattNaa)}</div>
+    <dl><dt>Til deg etter skatt</dt><dd>${kr(a===enk?Math.min(U,a.privat):a.privat)}</dd><dt>${fmtIgjen(a)}</dt><dd>${kr(a===enk?Math.max(0,a.privat-U):a.igjen)}</dd><dt>Skatt hvis alt tas ut</dt><dd>${kr(a.alt)}</dd></dl>
+    <small>${a.merk}</small></div>`).join('');
+  const max=Math.max(1,...alle.map(a=>a.alt));
+  $('bars').innerHTML='<h3 style="font-size:15px">Skatt hvis hele overskuddet til slutt tas ut</h3>'+alle.map(a=>`<div class="bar${a.alt===Math.min(...alle.map(b=>b.alt))?' best':''}"><span>${a.navn.replace('Enkeltpersonforetak','ENK')}</span><div class="t"><i style="width:${a.alt/max*100}%"></i></div><em>${kr(a.alt)}</em></div>`).join('');
+  const neg=lonn.igjen<0||utb.igjen<0;
+  $('cmpTxt').textContent=neg?'Overskuddet er for lite til å ta ut så mye fra et AS. Da må du enten ta ut mindre eller bruke av egenkapitalen.':
+    `I år gir «${best.navn}» lavest skatt. Fordelen med AS er at det du lar stå i selskapet bare skattes med 22 % til du tar det ut.`;
+}
+
+const SVAR={e:'ENK',a:'AS'};
+const GRUNN={
+  q1a:'Med et lite overskudd er ENK billigst og enklest.',q1c:'Med høyt overskudd kan AS gi lavere skatt på det du lar stå i selskapet.',
+  q2a:'Lav risiko gjør det personlige ansvaret i ENK mindre viktig.',q2b:'I et AS er du som hovedregel ikke personlig ansvarlig for selskapets gjeld.',
+  q3a:'ENK passer når du driver alene.',q3b:'Flere eiere og investorer krever i praksis et AS.',
+  q4a:'Tar du ut det meste, forsvinner mye av skattefordelen ved AS.',q4b:'I et AS kan du spare og investere med penger som bare er skattet med 22 %.',
+  q5a:'ENK er billigere å starte og krever mindre regnskap.'
+};
+function veileder(){
+  let e=0,a=0;const grunner=[];
+  ['q1','q2','q3','q4','q5'].forEach(q=>{const el=document.querySelector(`input[name=${q}]:checked`);const v=el.value;if(v!=='0'){const n=+v.slice(1);v[0]==='e'?e+=n:a+=n}if(GRUNN[el.id])grunner.push(GRUNN[el.id])});
+  const andel=a/(a+e||1);
+  $('vForm').textContent=andel>.6?'Aksjeselskap':andel<.4?'Enkeltpersonforetak':'Begge kan passe';
+  $('vK').textContent=andel>=.4&&andel<=.6?'Ut fra svarene dine':'Ut fra svarene dine passer';
+  $('vDot').style.left=(8+andel*84)+'%';
+  $('vWhy').innerHTML=grunner.map(g=>`<li>${g}</li>`).join('');
+  $('tAS').checked=andel>.6;$('tENK').checked=!(andel>.6);tegnListe();
+}
+
+const LISTER={
+  ENK:[
+    ['Velg navn','Navnet på et enkeltpersonforetak må inneholde etternavnet ditt. Sjekk at det ikke er tatt på brreg.no.'],
+    ['Registrer foretaket','Bruk Samordnet registermelding i Altinn. Gebyret er 2 181 kr for Enhetsregisteret i 2026, eller 3 883 kr hvis du også registrerer i Foretaksregisteret.'],
+    ['Sjekk om du må i Foretaksregisteret','Det er påkrevd hvis du kjøper varer for videresalg eller har mer enn fem ansatte.'],
+    ['Skaff egen bankkonto','Ikke et krav, men det gjør regnskapet mye enklere.'],
+    ['Endre skattekortet','Legg inn forventet overskudd hos Skatteetaten, så får du forskuddsskatt. Bruk <a href="index.html">skattekalkulatoren</a> for å finne beløpet.'],
+    ['Velg regnskapsprogram','Du må bokføre alle inntekter og kostnader og ta vare på bilagene i fem år.'],
+    ['Registrer MVA når du passerer 50 000 kr','Gjelder salg i løpet av 12 måneder. Se <a href="mva.html">MVA-kalkulatoren</a>.'],
+    ['Vurder tilleggsforsikring for sykepenger','Uten den får du 80 % sykepenger fra dag 17. Forsikringen kjøpes hos Nav.'],
+    ['Legg fristene inn i kalenderen','Last ned fristene fra <a href="index.html#frister">fristkalenderen</a>.']
+  ],
+  AS:[
+    ['Velg navn','Navnet må slutte på AS. Sjekk at det ikke er tatt på brreg.no.'],
+    ['Skriv stiftelsesdokument og vedtekter','Du kan stifte selskapet digitalt i Altinn, som lager dokumentene for deg.'],
+    ['Sett inn aksjekapitalen','Minst 30 000 kr på en egen konto for selskapet. Banken bekrefter innbetalingen.'],
+    ['Registrer selskapet','Bruk Samordnet registermelding. Gebyret er 6 825 kr i 2026. Selskapet blir registrert i både Enhetsregisteret og Foretaksregisteret.'],
+    ['Ta stilling til revisor','Små selskap kan velge bort revisor når driftsinntektene er under 7 millioner kr, balansen under 27 millioner kr og det er færre enn 10 årsverk.'],
+    ['Velg regnskapsprogram eller regnskapsfører','Selskapet må levere årsregnskap og skattemelding hvert år.'],
+    ['Sett opp lønn eller utbytte','Lønn krever a-melding hver måned. Sjekk om selskapet må ha obligatorisk tjenestepensjon (OTP).'],
+    ['Registrer MVA når du passerer 50 000 kr','Gjelder salg i løpet av 12 måneder.'],
+    ['Legg fristene inn i kalenderen','Aksjonærregisteroppgave, årsregnskap og forskuddsskatt. Last dem ned fra <a href="index.html#frister">fristkalenderen</a>.']
+  ]
+};
+let huket=lesJSON('enkh-sjekk',{});
+function tegnListe(){
+  const f=$('tAS').checked?'AS':'ENK', l=LISTER[f];
+  $('list').innerHTML=l.map(([t,d],i)=>{const k=f+i;return `<label><input type="checkbox" data-k="${k}"${huket[k]?' checked':''}><div><strong>${t}</strong><span>${d}</span></div></label>`}).join('');
+  const n=l.filter((_,i)=>huket[f+i]).length;
+  $('prog').textContent=n?`${n} av ${l.length} gjort.`:'';
+}
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;huket[k]=e.target.checked;lagreJSON('enkh-sjekk',huket);tegnListe()});
+['tENK','tAS'].forEach(i=>$(i).addEventListener('change',tegnListe));
+
+husk('enkh-enkas',['ovs','uttak','ekstra','aar26','aar27','q1a','q1b','q1c','q2a','q2b','q3a','q3b','q4a','q4b','q5a','q5b']);
+pengefelt(['ovs','uttak','ekstra'],sammenlign);
+['aar26','aar27'].forEach(i=>$(i).addEventListener('change',sammenlign));
+document.querySelectorAll('#q input').forEach(e=>e.addEventListener('change',veileder));
+sammenlign();veileder();
+}
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

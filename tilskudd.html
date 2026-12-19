@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilskudd og støtte</title>
+<meta name="claude:search" content="En oversikt over tilskudd og støtteordninger for norske gründere og oppstartsbedrifter, som oppstartstilskudd fra Innovasjon Norge, SkatteFUNN, dagpenger under etablering fra Nav og kommunale ordninger. Du krysser av for hva som gjelder bedriften din, og ser hvilke ordninger som passer, med beløp, krav og lenker.">
+<meta name="description" content="Finn tilskudd og støtte som passer bedriften din: oppstartstilskudd fra Innovasjon Norge, SkatteFUNN, dagpenger under etablering og mer.">
+<meta property="og:title" content="Tilskudd og støtte – ENK-hjelpen">
+<meta property="og:description" content="Finn tilskudd og støtteordninger som passer bedriften din.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.filter{display:flex;flex-wrap:wrap;gap:4px 28px;padding:clamp(20px,3vw,28px) clamp(20px,3vw,32px);border-bottom:1px solid var(--line)}
+.filter legend{width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0}
+.card{padding:clamp(20px,3vw,28px);border-bottom:1px solid var(--line);border-right:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.card.no{opacity:.45}
+.card .amt{font:700 28px "Space Grotesk",sans-serif;color:var(--brand-ink)}
+.card ul{margin:0;padding-left:1.1em;color:var(--soft);font-size:15px;display:grid;gap:4px}
+.card .who{font-size:13px;font-weight:700;color:var(--soft)}
+.card .fit{font-size:13px;font-weight:700}
+.card .fit.ja{color:var(--brand-ink)}.card .fit.nei{color:var(--hot)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.summary{padding:16px clamp(20px,3vw,32px);border-bottom:1px solid var(--line);font-weight:600}
+</style>
+</head>
+<body>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1>Tilskudd og støtte for gründere</h1>
+    <p class="lead">Kryss av for det som gjelder deg, så ser du hvilke ordninger som kan passe. Sjekk alltid vilkårene hos den som gir støtten før du søker.</p>
+  </div>
+</div></section>
+
+<main class="wrap app">
+  <div class="panel">
+    <fieldset class="filter"><legend>Dette gjelder bedriften min</legend>
+      <label class="check"><input type="checkbox" id="fAS">Den er et aksjeselskap</label>
+      <label class="check"><input type="checkbox" id="fUng" checked>Den er yngre enn fem år</label>
+      <label class="check"><input type="checkbox" id="fNy">Den lager noe nytt med vekstpotensial</label>
+      <label class="check"><input type="checkbox" id="fFou">Vi driver med forskning eller utvikling</label>
+      <label class="check"><input type="checkbox" id="fNav">Jeg får dagpenger fra Nav</label>
+    </fieldset>
+    <div class="summary" id="sum" aria-live="polite"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+  <p class="hint" style="margin-top:16px">Informasjonen er hentet fra nettsidene til ordningene i desember 2026. Innovasjon Norge sier at budsjettet for oppstartstilskudd 2 er 60 % lavere i 2026, så det blir færre som får.</p>
+</main>
+
+<footer class="band" data-felles data-kilder='<a href="https://www.innovasjonnorge.no/seksjon/tilskudd">Innovasjon Norge, tilskudd</a>|<a href="https://www.forskningsradet.no/skattefunn">Forskningsrådet, SkatteFUNN</a>|<a href="https://www.nav.no/dagpenger">Nav, dagpenger</a>'></footer>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {$,husk}=window.ENK;
+// krav: liste over filter-id som må være huket av. pluss: filter som gjør den mer relevant.
+const ORD=[
+  {navn:'Oppstartstilskudd 1',fra:'Innovasjon Norge',amt:'Opptil 150 000 kr',krav:['fAS','fUng','fNy'],
+   pkt:['Dekker opptil 100 % av fakturerte kostnader fra eksterne leverandører','Til kundetester, piloter og enkle prototyper','Selskapet må være AS og yngre enn fem år','Søknad løpende, svar på 3 til 4 uker'],
+   url:'https://www.innovasjonnorge.no/tjeneste/oppstartstilskudd-1'},
+  {navn:'Oppstartstilskudd 2',fra:'Innovasjon Norge',amt:'Opptil 1 million kr',krav:['fAS','fUng','fNy'],
+   pkt:['Dekker opptil 50 % av prosjektkostnadene','Til å teste forretningsmodellen og en første løsning med kunder','Selskapet må ha egen finansiering minst like stor som tilskuddet','Søknad løpende'],
+   url:'https://www.innovasjonnorge.no/tjeneste/oppstartstilskudd-2'},
+  {navn:'SkatteFUNN',fra:'Forskningsrådet og Skatteetaten',amt:'19 % skattefradrag',krav:['fFou'],
+   pkt:['Fradrag på 19 % av kostnadene til godkjente forsknings- og utviklingsprosjekter','Prosjektkostnader opptil 25 millioner kr per år','For bedrifter med organisasjonsnummer som er skattepliktige i Norge','Går bedriften med underskudd, betales fradraget ut'],
+   url:'https://www.forskningsradet.no/skattefunn'},
+  {navn:'Dagpenger under etablering',fra:'Nav',amt:'Opptil 12 måneder',krav:['fNav'],
+   pkt:['Du kan beholde dagpengene mens du starter egen bedrift','Bedriften må være ny, og du må eie mer enn halvparten','Du trenger en næringsfaglig vurdering fra kommunen eller fylket','Søk før du starter, ellers kan utbetalingen bli redusert'],
+   url:'https://www.nav.no/dagpenger'},
+  {navn:'Gratis veiledning for gründere',fra:'Kommunen eller fylket',amt:'Gratis',krav:[],
+   pkt:['De fleste kommuner har en førstelinjetjeneste eller et etablerersenter','Hjelp med forretningsplan, budsjett og hvilke ordninger du kan søke','Mange tilbyr gratis etablererkurs','Søk på «etablerer» og navnet på kommunen din'],
+   url:'https://info.altinn.no/starte-og-drive/'},
+  {navn:'Kommunale næringsfond',fra:'Kommunen',amt:'Varierer',krav:[],
+   pkt:['Mange kommuner gir små tilskudd til nye bedrifter i kommunen','Beløp og vilkår er forskjellige fra kommune til kommune','Passer ofte for bedrifter som ikke er store nok for Innovasjon Norge','Spør næringskontoret i kommunen']}
+];
+const NAVN={fAS:'aksjeselskap',fUng:'yngre enn fem år',fNy:'noe nytt med vekstpotensial',fFou:'forskning eller utvikling',fNav:'dagpenger fra Nav'};
+function vis(){
+  const har=id=>$(id).checked;
+  let n=0;
+  const sortert=ORD.slice().sort((a,b)=>(a.krav.some(k=>!har(k)))-(b.krav.some(k=>!har(k))));
+  $('cards').innerHTML=sortert.map(o=>{
+    const mangler=o.krav.filter(k=>!har(k)), ok=!mangler.length; if(ok)n++;
+    return `<article class="card${ok?'':' no'}"><div class="top"><div><div class="who">${o.fra}</div><h3>${o.navn}</h3></div></div><div class="amt">${o.amt}</div>
+      <div class="fit ${ok?'ja':'nei'}">${ok?(o.krav.length?'Kan passe for deg':'Passer for alle'):'Krever: '+mangler.map(k=>NAVN[k]).join(', ')}</div>
+      <ul>${o.pkt.map(p=>`<li>${p}</li>`).join('')}</ul>${o.url?`<a href="${o.url}">Les mer og søk</a>`:''}</article>`;
+  }).join('');
+  $('sum').textContent=`${n} av ${ORD.length} ordninger kan passe for deg.`;
+}
+husk('enkh-tilskudd',['fAS','fUng','fNy','fFou','fNav']);
+['fAS','fUng','fNy','fFou','fNav'].forEach(i=>$(i).addEventListener('change',vis));
+vis();
+}
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>

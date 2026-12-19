@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timepriskalkulator</title>
+<meta name="claude:search" content="En timepriskalkulator for frilansere og enkeltpersonforetak i Norge. Du skriver inn hvor mye du vil sitte igjen med i måneden, kostnader, ferie og hvor mange timer du kan fakturere, og ser hvilken timepris du må ta før og etter MVA. En tabell viser timeprisen ved ulik andel fakturerbar tid.">
+<meta name="description" content="Finn timeprisen du må ta som frilanser eller ENK for å sitte igjen med lønna du ønsker etter skatt, kostnader og ferie.">
+<meta property="og:title" content="Timepriskalkulator – ENK-hjelpen">
+<meta property="og:description" content="Finn timeprisen du må ta for å sitte igjen med lønna du ønsker etter skatt.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5cff'/%3E%3Cpath d='M9 22V10h10M9 16h8M9 22h12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.sens{margin-top:24px}
+.sens h3{font-size:15px;margin-bottom:10px}
+.srow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.srow i{display:block;height:12px;border-radius:6px;background:var(--seg3)}
+.srow.on{font-weight:700}.srow.on i{background:var(--brand)}
+.srow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header data-felles></header>
+
+<section class="hero small"><div class="wrap">
+  <div>
+    <h1>Hva bør timeprisen din være?</h1>
+    <p class="lead">Start med hva du vil ha på konto hver måned. Kalkulatoren legger til skatt, trygdeavgift, kostnader og tiden du ikke kan fakturere.</p>
+  </div>
+</div></section>
+
+<section class="wrap app" aria-label="Timepriskalkulator">
+  <div class="panel"><div class="calc">
+    <form class="inputs" id="f" autocomplete="off">
+      <h2>Dine tall</h2>
+      <label for="netto">Ønsket utbetaling til deg selv per måned <small>Det du vil sitte igjen med etter skatt, som nettolønn</small>
+        <span class="money"><input id="netto" inputmode="decimal" value="40 000"></span></label>
+      <label for="kost">Kostnader i bedriften per år <small>Utstyr, programvare, regnskap, forsikring, kontor</small>
+        <span class="money"><input id="kost" inputmode="decimal" value="60 000"></span></label>
+      <div class="two">
+        <label for="uker">Uker uten fakturering <small>Ferie og helligdager</small>
+          <span class="unit" data-u="uker"><input id="uker" inputmode="decimal" value="7"></span></label>
+        <label for="timer">Arbeidstimer per uke <small>Alt du jobber</small>
+          <span class="unit" data-u="timer"><input id="timer" inputmode="decimal" value="37,5"></span></label>
+      </div>
+      <label for="andel">Andel av tiden du kan fakturere <small>Salg, admin og regnskap tar resten. 60 til 75 % er vanlig.</small>
+        <span class="unit" data-u="%"><input id="andel" inputmode="decimal" value="70"></span></label>
+      <label for="buffer">Ekstra buffer <small>Egen pensjon, sykdom og dårlige måneder. Legges oppå utbetalingen.</small>
+        <span class="unit" data-u="%"><input id="buffer" inputmode="decimal" value="10"></span></label>
+      <fieldset><legend>Skatteår</legend>
+        <div class="seg"><label><input type="radio" name="aar" id="aar27" checked>2027</label><label><input type="radio" name="aar" id="aar26">2026</label></div>
+      </fieldset>
+      <p class="hint">Tallene er et eksempel. Endre dem, så regner siden på nytt.</p>
+    </form>
+    <div class="out" aria-live="polite">
+      <div class="result">
+        <div class="k">Ta minst dette per time, uten MVA</div>
+        <div class="num" id="pris">–</div>
+        <p id="txt">–</p>
+      </div>
+      <div class="figs">
+        <div><span>Med 25 % MVA</span><strong id="inkl">–</strong></div>
+        <div><span>Fakturerbare timer i året</span><strong id="ftimer">–</strong></div>
+        <div><span>Omsetning du trenger</span><strong id="oms">–</strong></div>
+        <div><span>Dagspris, 7,5 timer</span><strong id="dag">–</strong></div>
+      </div>
+      <div class="split">
+        <h3>Hvor hver fakturerte time går</h3>
+        <div class="stack-bar" id="sbar"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="sens">
+        <h3>Timepris ved ulik andel fakturerbar tid</h3>
+        <div id="sens"></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="band tint"><div class="wrap">
+  <div class="sec-head"><h2>Slik tenker kalkulatoren</h2></div>
+  <div class="faq">
+    <details open><summary>Hvorfor så høy timepris?</summary><p>En ansatt får lønn for rundt 1 700 timer i året, og arbeidsgiveren betaler ferie, sykelønn, pensjon og utstyr. Som selvstendig må timeprisen dekke alt dette, og du får bare betalt for timene kunden kjøper.</p></details>
+    <details><summary>Hvilken skatt er regnet med?</summary><p>Skatt på alminnelig inntekt, trinnskatt og trygdeavgift for næringsinntekt i enkeltpersonforetak, med satsene for valgt år. Fradrag som skjerming, renter og reiser er ikke med, så du er på den trygge siden.</p></details>
+    <details><summary>Må jeg ta MVA?</summary><p>Når salget passerer 50 000 kr i løpet av 12 måneder, må du registrere deg og legge på 25 % MVA. MVA-en er kundens penger som du sender videre, så den påvirker ikke hva du sitter igjen med.</p></details>
+  </div>
+</div></section>
+
+<footer class="band" data-felles></footer>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {$,kr,tall,pct,num,enkSkatt,overskuddFor,husk,pengefelt}=window.ENK;
+function prisFor(andel,o){
+  const timer=Math.max(0,(52-o.uker)*o.timer*andel);
+  return timer?o.oms/timer:0;
+}
+function regn(){
+  const aar=$('aar26').checked?2026:2027;
+  const o={uker:Math.min(52,Math.max(0,num('uker'))),timer:Math.max(0,num('timer'))};
+  const andel=Math.min(100,Math.max(1,num('andel')))/100;
+  const buffer=Math.max(0,num('buffer'))/100;
+  const kost=Math.max(0,num('kost'));
+  const nettoAar=Math.max(0,num('netto'))*12;
+  const maal=nettoAar*(1+buffer);
+  const ovs=overskuddFor(maal,0,aar);
+  const skatt=enkSkatt(0,ovs,aar).sum;
+  o.oms=ovs+kost;
+  const ftimer=(52-o.uker)*o.timer*andel;
+  const pris=ftimer?o.oms/ftimer:0;
+  $('pris').textContent=ftimer?kr(Math.ceil(pris)):'–';
+  $('txt').textContent=ftimer?`Da får du utbetalt ${kr(nettoAar/12)} i måneden etter skatt, og har ${kr(nettoAar*buffer)} i året til buffer. Rund gjerne opp til en pris som er lett å si.`:'Legg inn timer og uker for å se timeprisen.';
+  $('inkl').textContent=kr(Math.ceil(pris*1.25));
+  $('ftimer').textContent=tall(ftimer)+' timer';
+  $('oms').textContent=kr(o.oms);
+  $('dag').textContent=kr(Math.ceil(pris*7.5));
+  const parts=[['Til deg',nettoAar,'var(--seg1)'],['Skatt og trygdeavgift',skatt,'var(--seg2)'],['Kostnader',kost,'var(--seg3)'],['Buffer',nettoAar*buffer,'var(--hot)']];
+  const sum=Math.max(1,o.oms);
+  $('sbar').innerHTML=parts.map(([n,v,c])=>`<i style="width:${v/sum*100}%;background:${c}" title="${n}"></i>`).join('');
+  $('legend').innerHTML=parts.map(([n,v,c])=>`<div><b style="background:${c}"></b><span>${n}</span><em>${ftimer?kr(v/ftimer):'–'} per time</em></div>`).join('');
+  const steg=[.5,.6,.7,.8,.9,1];
+  const priser=steg.map(a=>prisFor(a,o)), max=Math.max(1,...priser);
+  $('sens').innerHTML=steg.map((a,i)=>`<div class="srow${Math.abs(a-andel)<.001?' on':''}"><span>${Math.round(a*100)} %</span><i style="width:${priser[i]/max*100}%"></i><em>${kr(Math.ceil(priser[i]))}</em></div>`).join('');
+}
+husk('enkh-timepris',['netto','kost','uker','timer','andel','buffer','aar26','aar27']);
+pengefelt(['netto','kost','uker','timer','andel','buffer'],regn);
+['aar26','aar27'].forEach(i=>$(i).addEventListener('change',regn));
+regn();
+}
+</script>
+<script type="module" src="assets/hot.js"></script>
+</body>
+</html>
